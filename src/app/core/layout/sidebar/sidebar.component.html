@@ -1,0 +1,657 @@
+<nav
+  id="sidebar"
+  class="w-64 bg-white border-r border-neutral-200 flex flex-col transition-all duration-300"
+>
+  <div
+    id="sidebar-header"
+    class="flex items-center h-16 px-6 border-b border-neutral-200 shrink-0"
+  >
+    <i class="fa-solid fa-layer-group text-primary text-2xl"></i>
+    <span class="ml-3 text-lg font-bold text-neutral-800">ProjectFlow</span>
+  </div>
+
+  <!-- Employee view sidebar -->
+  <div
+    id="employee-sidebar-menu"
+    class="flex-grow p-4 overflow-y-auto"
+    *ngIf="!isItsmRoute && isEmployeeView"
+  >
+    <ul class="space-y-1">
+      <li class="sidebar-main-item">
+        <a
+          routerLink="/dashboard"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-house w-5 mr-3"></i>
+          Dashboard
+        </a>
+      </li>
+      <li class="sidebar-main-item">
+        <a
+          routerLink="/profile"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-user w-5 mr-3"></i>
+          My Profile
+        </a>
+      </li>
+      <li>
+        <div>
+          <button
+            (click)="toggleTimeAttendance()"
+            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+          >
+            <div class="flex items-center">
+              <i class="fa-solid fa-clock w-5 mr-3"></i>
+              <span>Time &amp; Attendance</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+          </button>
+          <ul class="mt-1 ml-4 space-y-1" [class.hidden]="!isTimeAttendanceOpen">
+            <li>
+              <a
+                routerLink="/time-entry"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-stopwatch w-4 mr-3 text-xs"></i>
+                Time entry
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/leave-policies"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-plane-departure w-4 mr-3 text-xs"></i>
+                Leave requests
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li class="sidebar-main-item">
+        <a
+          routerLink="/projects"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-briefcase w-5 mr-3"></i>
+          Projects
+        </a>
+      </li>
+      <li class="sidebar-main-item">
+        <a
+          routerLink="/job-placements"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-briefcase-medical w-5 mr-3"></i>
+          Job Opportunities
+        </a>
+      </li>
+      <li class="sidebar-main-item">
+        <a
+          routerLink="/expenses"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-file-invoice-dollar w-5 mr-3"></i>
+          Expenses
+        </a>
+      </li>
+      <li>
+        <div>
+          <button
+            (click)="toggleAssets()"
+            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+          >
+            <div class="flex items-center">
+              <i class="fa-solid fa-laptop-file w-5 mr-3"></i>
+              <span>My Assets</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+          </button>
+          <ul class="mt-1 ml-4 space-y-1" [class.hidden]="!isAssetsOpen">
+            <li>
+              <a
+                routerLink="/assets/inventory"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-computer w-4 mr-3 text-xs"></i>
+                My assigned assets
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/assets/requests"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-envelope-open-text w-4 mr-3 text-xs"></i>
+                Raise asset request / complaints
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div>
+          <button
+            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+          >
+            <div class="flex items-center">
+              <i class="fa-solid fa-chart-bar w-5 mr-3"></i>
+              <span>Payroll</span>
+            </div>
+          </button>
+          <ul class="mt-1 ml-4 space-y-1">
+            <li>
+              <a
+                href="#"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-400 rounded-lg cursor-default"
+              >
+                <i class="fa-solid fa-sack-dollar w-4 mr-3 text-xs"></i>
+                Compensation
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-400 rounded-lg cursor-default"
+              >
+                <i class="fa-solid fa-file-lines w-4 mr-3 text-xs"></i>
+                Pay slips
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li class="sidebar-main-item">
+        <a
+          routerLink="/profile"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-gear w-5 mr-3"></i>
+          Settings
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div
+    id="sidebar-itec-menu"
+    class="flex-grow p-4 overflow-y-auto"
+    *ngIf="isItecRoute"
+  >
+    <ul class="space-y-1">
+      <li>
+        <a
+          routerLink="/itec"
+          routerLinkActive="bg-neutral-100 text-neutral-900"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-table-columns w-5 mr-3"></i>
+          Dashboard
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/itec/tasks"
+          routerLinkActive="bg-neutral-100 text-neutral-900"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-list-check w-5 mr-3"></i>
+          Task management
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/itec/teams"
+          routerLinkActive="bg-neutral-100 text-neutral-900"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-users w-5 mr-3"></i>
+          Teams
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/itec/releases"
+          routerLinkActive="bg-neutral-100 text-neutral-900"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-box-open w-5 mr-3"></i>
+          Releases
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div
+    id="sidebar-menu"
+    class="flex-grow p-4 overflow-y-auto"
+    *ngIf="!isItsmRoute && !isItecRoute && !isEmployeeView"
+  >
+    <ul class="space-y-1">
+      <li class="sidebar-main-item">
+        <a
+          id="nav-dashboard"
+          routerLink="/dashboard"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+          ><i class="fa-solid fa-house w-5 mr-3"></i>Dashboard</a
+        >
+      </li>
+      <li class="sidebar-main-item">
+        <a
+          routerLink="/company"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-building w-5 mr-3"></i>
+          Company
+        </a>
+      </li>
+    </ul>
+    <ul class="space-y-1" *ngIf="hasBusiness">
+      
+      <li>
+        <div>
+          <button
+            (click)="toggleProjects()"
+            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+          >
+            <div class="flex items-center">
+              <i class="fa-solid fa-briefcase w-5 mr-3"></i>
+              <span>Projects</span>
+            </div>
+            <i
+              id="projects-chevron"
+              class="fa-solid fa-chevron-down text-xs transition-transform duration-200"
+            ></i>
+          </button>
+          <ul
+            id="projects-submenu"
+            class="mt-1 ml-4 space-y-1"
+            [class.hidden]="!isProjectsOpen"
+          >
+            <li>
+              <a
+                id="nav-projects"
+                routerLink="/projects"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-list w-4 mr-3 text-xs"></i>
+                Projects</a
+              >
+            </li>
+            <li>
+              <a
+                id="nav-project-types"
+                routerLink="/projects/types"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-tags w-4 mr-3 text-xs"></i>
+                Types</a
+              >
+            </li>
+            <li>
+              <a
+                id="nav-wbs-elements"
+                routerLink="/wbs-elements"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-handshake w-4 mr-3 text-xs"></i>
+                WBS Elements</a
+              >
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div>
+          <button
+            (click)="toggleTimeAttendance()"
+            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+          >
+            <div class="flex items-center">
+              <i class="fa-solid fa-clock w-5 mr-3"></i>
+              <span>Time &amp; Attendance</span>
+            </div>
+            <i
+              id="time-attendance-chevron"
+              class="fa-solid fa-chevron-down text-xs transition-transform duration-200"
+            ></i>
+          </button>
+          <ul
+            id="time-attendance-submenu"
+            class="mt-1 ml-4 space-y-1"
+            [class.hidden]="!isTimeAttendanceOpen"
+          >
+            <li>
+              <a
+                id="nav-holiday-calendars"
+                routerLink="/holiday-calendars"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-calendar-day w-4 mr-3 text-xs"></i>
+                Holiday Calendars
+              </a>
+            </li>
+            <li>
+              <a
+                id="nav-leave-policies"
+                routerLink="/leave-policies"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-file-lines w-4 mr-3 text-xs"></i>
+                Leave Policies
+              </a>
+            </li>
+            <li>
+              <a
+                id="nav-attendance-settings"
+                routerLink="/attendance-settings"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-gear w-4 mr-3 text-xs"></i>
+                Attendance Settings
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <a
+          id="nav-job-placements"
+          routerLink="/job-placements"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-briefcase w-5 mr-3"></i>
+          Job Placements
+        </a>
+      </li>
+      <li>
+        <div>
+          <button
+            (click)="toggleAssets()"
+            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+          >
+            <div class="flex items-center">
+              <i class="fa-solid fa-laptop-file w-5 mr-3"></i>
+              <span>Asset Management</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+          </button>
+          <ul class="mt-1 ml-4 space-y-1" [class.hidden]="!isAssetsOpen">
+            <li>
+              <a
+                routerLink="/assets/categories"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-layer-group w-4 mr-3 text-xs"></i>
+                Asset Categories
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/assets/types"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-tags w-4 mr-3 text-xs"></i>
+                Asset Types
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/assets/inventory"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-boxes-stacked w-4 mr-3 text-xs"></i>
+                Asset Inventory
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/assets/requests"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-envelope-open-text w-4 mr-3 text-xs"></i>
+                Asset Requests
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/assets/returns"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-arrow-rotate-left w-4 mr-3 text-xs"></i>
+                Asset Returns
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/assets/damage-loss"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-triangle-exclamation w-4 mr-3 text-xs"></i>
+                Damage &amp; Loss Reports
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <a
+          routerLink="/expenses"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-file-invoice-dollar w-5 mr-3"></i>
+          Expenses
+        </a>
+      </li>
+      <li>
+        <div>
+          <button
+            (click)="toggleUsers()"
+            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+          >
+            <div class="flex items-center">
+              <i class="fa-solid fa-users-cog w-5 mr-3"></i>
+              <span>Users</span>
+            </div>
+            <i
+              id="users-chevron"
+              class="fa-solid fa-chevron-down text-xs transition-transform duration-200"
+            ></i>
+          </button>
+          <ul
+            id="users-submenu"
+            class="mt-1 ml-4 space-y-1"
+            [class.hidden]="!isUsersOpen"
+          >
+            <li>
+              <a
+                id="nav-users"
+                routerLink="/users"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-user w-4 mr-3 text-xs"></i>
+                Users</a
+              >
+            </li>
+            <li>
+              <a
+                routerLink="/profile"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-id-badge w-4 mr-3 text-xs"></i>
+                Profile
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/designations"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-rectangle-list w-4 mr-3 text-xs"></i>
+                Designations
+              </a>
+            </li>
+            <li>
+              <a
+                id="nav-employees"
+                routerLink="/employees"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-users w-4 mr-3 text-xs"></i>
+                Employees</a
+              >
+            </li>
+            <li>
+              <a
+                id="nav-bands"
+                routerLink="/bands"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-layer-group w-4 mr-3 text-xs"></i>
+                Bands</a
+              >
+            </li>
+            <li>
+              <a
+                id="nav-departments"
+                routerLink="/departments"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-building w-4 mr-3 text-xs"></i>
+                Departments</a
+              >
+            </li>
+            <li>
+              <a
+                routerLink="/roles"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-user-shield w-4 mr-3 text-xs"></i>
+                Roles</a
+              >
+            </li>
+            <li>
+              <a
+                routerLink="/user-groups"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+                ><i class="fa-solid fa-users w-4 mr-3 text-xs"></i>
+                User Groups</a
+              >
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <a
+          routerLink="/reports"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-chart-pie w-5 mr-3"></i>
+          Reports
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div
+    id="sidebar-incidents-menu"
+    class="flex-grow p-4 overflow-y-auto"
+    *ngIf="isItsmRoute"
+  >
+    <ul class="space-y-1">
+      <!-- ITSM Dashboard as standalone item (first) -->
+      <li>
+        <a
+          routerLink="/itsm"
+          routerLinkActive="bg-neutral-100 text-neutral-900"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-table-columns w-5 mr-3"></i>
+          Dashboard
+        </a>
+      </li>
+
+      <!-- Incidents dropdown -->
+      <li>
+        <div>
+          <button
+            (click)="toggleIncidents()"
+            class="flex items-center justify-between w-full px-4 py-2.5 text-sm font-medium rounded-lg text-neutral-600 hover:bg-neutral-100"
+          >
+            <div class="flex items-center">
+              <i class="fa-solid fa-triangle-exclamation w-5 mr-3"></i>
+              <span>Incidents</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+          </button>
+          <ul
+            class="mt-1 ml-4 space-y-1"
+            [class.hidden]="!isIncidentsOpen"
+          >
+            <li>
+              <a
+                routerLink="/itsm/new"
+                routerLinkActive="bg-primary-50 text-primary-700"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-plus w-4 mr-3 text-xs"></i>
+                New Incident
+              </a>
+            </li>
+            <li>
+              <a
+                id="itsm-assigned-link"
+                routerLink="/itsm/assigned"
+                routerLinkActive="bg-primary-50 text-primary-700"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-solid fa-user-check w-4 mr-3 text-xs"></i>
+                Assigned to Me
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/itsm/open"
+                routerLinkActive="bg-primary-50 text-primary-700"
+                class="flex items-center px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+              >
+                <i class="fa-regular fa-circle-dot w-4 mr-3 text-xs"></i>
+                Open
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <a
+          routerLink="/itsm/teams"
+          routerLinkActive="bg-neutral-100 text-neutral-900"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-users w-5 mr-3"></i>
+          Teams
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/itsm/groups"
+          routerLinkActive="bg-neutral-100 text-neutral-900"
+          class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+        >
+          <i class="fa-solid fa-layer-group w-5 mr-3"></i>
+          Groups
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div id="sidebar-footer" class="p-4 border-t border-neutral-200 space-y-1">
+    <a
+      href="#"
+      class="flex items-center px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
+    >
+      <i class="fa-solid fa-cog w-5 mr-3"></i>
+      Settings
+    </a>
+    <button
+      type="button"
+      (click)="logout()"
+      class="w-full flex items-center px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg"
+    >
+      <i class="fa-solid fa-arrow-right-from-bracket w-5 mr-3"></i>
+      Logout
+    </button>
+  </div>
+</nav>

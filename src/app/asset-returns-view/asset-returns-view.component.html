@@ -1,0 +1,155 @@
+<div id="asset-returns-view" class="p-8">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-semibold text-neutral-900 mb-1">Asset Returns</h1>
+      <p class="text-sm text-neutral-500">
+        Manage asset returns for exits, role changes, and contract closures.
+      </p>
+    </div>
+  </div>
+
+  <div
+    class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6"
+  >
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-neutral-100"
+    >
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <i
+            class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"
+          ></i>
+          <input
+            type="text"
+            placeholder="Search by return ID, employee, or asset"
+            class="pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="searchTerm"
+          />
+        </div>
+      </div>
+      <div class="text-xs">
+        <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+          Status
+        </label>
+        <select
+          class="block w-32 text-xs border border-neutral-200 rounded-lg bg-neutral-50 px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="statusFilter"
+        >
+          <option *ngFor="let s of statuses" [ngValue]="s">{{ s }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <table class="min-w-full divide-y divide-neutral-100 text-sm">
+        <thead class="bg-neutral-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Return ID
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Employee
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Employee ID
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Asset ID
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Asset Name
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Received On
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Status
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-100">
+          <tr *ngFor="let row of pagedRows" class="hover:bg-neutral-50">
+            <td class="px-6 py-3 text-xs font-medium text-neutral-700">
+              {{ row.returnId }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-900">
+              {{ row.employee }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ row.employeeId }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ row.assetId }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ row.assetName }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-700">
+              {{ row.receivedOn || '-' }}
+            </td>
+            <td class="px-6 py-3">
+              <span
+                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                [ngClass]="{
+                  'bg-sky-50 text-sky-700': row.status === 'Planned',
+                  'bg-emerald-50 text-emerald-700': row.status === 'Received',
+                  'bg-rose-50 text-rose-700': row.status === 'Overdue'
+                }"
+              >
+                {{ row.status }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="pagedRows.length === 0">
+            <td
+              colspan="7"
+              class="px-6 py-4 text-xs text-neutral-500 text-center"
+            >
+              No returns found for the selected filters.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div
+        class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+      >
+        <div>
+          Page {{ currentPage }} of {{ totalPages }}
+        </div>
+        <div class="inline-flex items-center gap-1">
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="goToPreviousPage()"
+            [disabled]="currentPage === 1"
+          >
+            Prev
+          </button>
+          <ng-container *ngFor="let page of pages">
+            <button
+              type="button"
+              class="px-2.5 py-1 rounded-md border text-[11px]"
+              [ngClass]="
+                page === currentPage
+                  ? 'border-primary-500 bg-primary-50 text-primary-700'
+                  : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'
+              "
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+          </ng-container>
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="goToNextPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

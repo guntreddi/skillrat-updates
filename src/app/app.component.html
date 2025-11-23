@@ -1,0 +1,27 @@
+<ng-container *ngIf="isLandingRoute; else dashboardLayout">
+  <!-- Landing page renders full-bleed without sidebar/header shell -->
+  <router-outlet></router-outlet>
+</ng-container>
+
+<ng-template #dashboardLayout>
+  <div id="dashboard-layout" class="flex h-[1024px] w-full">
+    <ng-container *ngIf="!hideSidebar; else headerOnlyLayout">
+      <app-sidebar></app-sidebar>
+      <div class="flex-1 flex flex-col">
+        <app-header></app-header>
+        <main class="flex-1 overflow-y-auto">
+          <router-outlet></router-outlet>
+        </main>
+      </div>
+    </ng-container>
+
+    <ng-template #headerOnlyLayout>
+      <div class="flex-1 flex flex-col h-screen w-screen">
+        <app-header></app-header>
+        <main class="flex-1 overflow-y-auto bg-neutral-50">
+          <router-outlet></router-outlet>
+        </main>
+      </div>
+    </ng-template>
+  </div>
+</ng-template>

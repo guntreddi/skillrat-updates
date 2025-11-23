@@ -1,0 +1,356 @@
+<div id="job-placements-view" class="p-8">
+  <!-- List mode -->
+  <ng-container *ngIf="!selectedPlacement">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-semibold text-neutral-900">Job Placements</h1>
+        <p class="text-sm text-neutral-500 mt-1">
+          List of placements across projects and WBS elements.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="inline-flex items-center px-4 py-2 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+        (click)="createPlacement()"
+      >
+        <i class="fa-solid fa-plus mr-2"></i>
+        Create
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6">
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-neutral-100"
+      >
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <i
+              class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"
+            ></i>
+            <input
+              type="text"
+              placeholder="Search by code, project, WBS, or skill"
+              class="pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="searchTerm"
+            />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <div>
+            <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+              Type
+            </label>
+            <select
+              class="block w-40 text-xs border border-neutral-200 rounded-lg bg-neutral-50 px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="typeFilter"
+            >
+              <option *ngFor="let t of types" [ngValue]="t">
+                {{ t }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <table class="min-w-full divide-y divide-neutral-100 text-sm">
+        <thead class="bg-neutral-50">
+          <tr>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              Code
+            </th>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              Type
+            </th>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              Project
+            </th>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              WBS Code
+            </th>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              Skill
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-100">
+          <tr
+            *ngFor="let placement of pagedPlacements"
+            class="hover:bg-neutral-50 cursor-pointer"
+            (click)="openDetails(placement)"
+          >
+            <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+              {{ placement.code }}
+            </td>
+            <td class="px-6 py-3">
+              <span
+                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                [ngClass]=
+                  "placement.type === 'Full-time'
+                    ? 'bg-primary-50 text-primary-700'
+                    : placement.type === 'Contract'
+                    ? 'bg-amber-50 text-amber-700'
+                    : 'bg-neutral-100 text-neutral-700'"
+              >
+                {{ placement.type }}
+              </span>
+            </td>
+            <td class="px-6 py-3">
+              <span class="text-sm text-neutral-800">
+                {{ placement.project }}
+              </span>
+            </td>
+            <td class="px-6 py-3">
+              <span class="text-sm text-neutral-800">
+                {{ placement.wbsCode }}
+              </span>
+            </td>
+            <td class="px-6 py-3">
+              <span class="text-sm text-neutral-800">
+                {{ placement.skill }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div
+        class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+      >
+        <div>
+          Page {{ currentPage }} of {{ totalPages }}
+        </div>
+        <div class="inline-flex items-center gap-1">
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="goToPreviousPage()"
+            [disabled]="currentPage === 1"
+          >
+            Prev
+          </button>
+          <ng-container *ngFor="let page of pages">
+            <button
+              type="button"
+              class="px-2.5 py-1 rounded-md border text-[11px]"
+              [ngClass]="
+                page === currentPage
+                  ? 'border-primary-500 bg-primary-50 text-primary-700'
+                  : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+          </ng-container>
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="goToNextPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Details mode -->
+  <ng-container *ngIf="selectedPlacement">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+          (click)="backToList()"
+        >
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <div class="flex items-center text-xs text-neutral-500">
+            <span class="hover:underline cursor-pointer" (click)="backToList()"
+              >Job Placements</span
+            >
+            <span class="mx-1">/</span>
+            <span class="text-neutral-700">{{ editablePlacement?.code }}</span>
+          </div>
+          <h1 class="text-2xl font-semibold text-neutral-900 mt-1">
+            {{ editablePlacement?.project }} - {{ editablePlacement?.primarySkill }}
+          </h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <ng-container *ngIf="!isEditing; else editingActions">
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+            (click)="startEditing()"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-neutral-200 text-red-600 hover:bg-red-50"
+            (click)="deletePlacement()"
+          >
+            Delete
+          </button>
+        </ng-container>
+        <ng-template #editingActions>
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+            (click)="revertChanges()"
+            [disabled]="!isDirty"
+          >
+            Revert
+          </button>
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+            (click)="cancelEdit()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-neutral-200 text-red-600 hover:bg-red-50"
+            (click)="deletePlacement()"
+          >
+            Delete
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg bg-primary text-white font-medium shadow-subtle hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="savePlacement()"
+            [disabled]="!isDirty"
+          >
+            Save
+          </button>
+        </ng-template>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Main details card -->
+      <div class="col-span-8">
+        <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-6 mb-4">
+          <h2 class="text-sm font-semibold text-neutral-900 mb-2">Job description</h2>
+          <textarea
+            class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary-300"
+            rows="8"
+            [(ngModel)]="descriptionText"
+            (ngModelChange)="markDirty()"
+            [disabled]="!isEditing"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Side meta card -->
+      <div class="col-span-4">
+        <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-4 text-sm space-y-3">
+          <div class="grid grid-cols-[120px,1fr] items-center gap-3">
+            <span class="text-neutral-500">Target date</span>
+            <input
+              type="date"
+              class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="editablePlacement!.targetDate"
+              (ngModelChange)="markDirty()"
+              [disabled]="!isEditing"
+            />
+          </div>
+          <div class="grid grid-cols-[120px,1fr] items-center gap-3">
+            <span class="text-neutral-500">WBS code</span>
+            <input
+              type="text"
+              class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="editablePlacement!.wbsCode"
+              (ngModelChange)="markDirty()"
+              [disabled]="!isEditing"
+            />
+          </div>
+          <div class="grid grid-cols-[120px,1fr] items-center gap-3">
+            <span class="text-neutral-500">Project</span>
+            <input
+              type="text"
+              class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="editablePlacement!.project"
+              (ngModelChange)="markDirty()"
+              [disabled]="!isEditing"
+            />
+          </div>
+          <div class="grid grid-cols-[120px,1fr] items-center gap-3">
+            <span class="text-neutral-500">Budget</span>
+            <div class="flex items-center gap-2">
+              <input
+                type="number"
+                class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-24 focus:outline-none focus:ring-1 focus:ring-primary-300"
+                [(ngModel)]="editablePlacement!.budgetMin"
+                (ngModelChange)="markDirty()"
+                [disabled]="!isEditing"
+              />
+              <span class="text-neutral-400">-</span>
+              <input
+                type="number"
+                class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-24 focus:outline-none focus:ring-1 focus:ring-primary-300"
+                [(ngModel)]="editablePlacement!.budgetMax"
+                (ngModelChange)="markDirty()"
+                [disabled]="!isEditing"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-[120px,1fr] items-center gap-3">
+            <span class="text-neutral-500">Experience</span>
+            <div class="flex items-center gap-2">
+              <input
+                type="number"
+                class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-20 focus:outline-none focus:ring-1 focus:ring-primary-300"
+                [(ngModel)]="editablePlacement!.experienceMin"
+                (ngModelChange)="markDirty()"
+                [disabled]="!isEditing"
+              />
+              <span class="text-neutral-400">-</span>
+              <input
+                type="number"
+                class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-20 focus:outline-none focus:ring-1 focus:ring-primary-300"
+                [(ngModel)]="editablePlacement!.experienceMax"
+                (ngModelChange)="markDirty()"
+                [disabled]="!isEditing"
+              />
+              <span class="text-neutral-500 text-[11px]">years</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-[120px,1fr] items-center gap-3">
+            <span class="text-neutral-500">Primary skill</span>
+            <input
+              type="text"
+              class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="editablePlacement!.primarySkill"
+              (ngModelChange)="markDirty()"
+              [disabled]="!isEditing"
+            />
+          </div>
+          <div class="grid grid-cols-[120px,1fr] items-center gap-3">
+            <span class="text-neutral-500">Secondary skill</span>
+            <input
+              type="text"
+              class="border border-neutral-200 rounded-lg px-2 py-1 text-xs w-full focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="editablePlacement!.secondarySkill"
+              (ngModelChange)="markDirty()"
+              [disabled]="!isEditing"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

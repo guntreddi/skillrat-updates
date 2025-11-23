@@ -1,0 +1,164 @@
+<div id="itsm-assigned-to-me" class="p-8 space-y-4">
+  <div class="flex items-center justify-between mb-2">
+    <div>
+      <p class="text-xs font-medium text-primary uppercase tracking-wide">
+        Incidents
+      </p>
+      <h2 class="text-xl font-semibold text-neutral-900 mt-1">
+        Assigned to me
+      </h2>
+      <p class="text-xs text-neutral-500 mt-1">
+        Incidents currently assigned to you with quick filters.
+      </p>
+    </div>
+  </div>
+
+  <div
+    class="bg-white rounded-2xl border border-neutral-100 shadow-subtle px-4 py-3 flex items-center justify-between"
+  >
+    <div class="relative w-64">
+      <i
+        class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-[11px]"
+      ></i>
+      <input
+        type="text"
+        placeholder="Search by id or title..."
+        class="w-full pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+        [(ngModel)]="assignedSearchTerm"
+        (ngModelChange)="assignedPage = 1"
+      />
+    </div>
+    <div class="flex items-center gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-neutral-500">Priority</span>
+        <select
+          class="px-2.5 py-1.5 border border-neutral-200 rounded-lg bg-white text-xs focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="assignedPriorityFilter"
+          (ngModelChange)="assignedPage = 1"
+        >
+          <option value="All">All</option>
+          <option value="Critical">Critical</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-neutral-500">Category</span>
+        <select
+          class="px-2.5 py-1.5 border border-neutral-200 rounded-lg bg-white text-xs focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="assignedCategoryFilter"
+          (ngModelChange)="assignedPage = 1"
+        >
+          <option value="All">All</option>
+          <option value="Cloud">Cloud</option>
+          <option value="Software">Software</option>
+          <option value="Infra">Infra</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle">
+    <table class="min-w-full divide-y divide-neutral-100 text-sm">
+      <thead class="bg-neutral-50">
+        <tr>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Incident ID
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Title
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Priority
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Category
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Created on
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        <tr
+          *ngFor="let inc of pagedAssignedIncidents"
+          class="hover:bg-neutral-50 cursor-pointer"
+          (click)="openIncidentDetails(inc)"
+        >
+          <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+            {{ inc.id }}
+          </td>
+          <td class="px-6 py-3 text-sm text-neutral-800">
+            {{ inc.title }}
+          </td>
+          <td class="px-6 py-3">
+            <span
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+              [ngClass]="{
+                'bg-red-50 text-red-600': inc.priority === 'Critical',
+                'bg-amber-50 text-amber-700': inc.priority === 'High',
+                'bg-yellow-50 text-yellow-700': inc.priority === 'Medium',
+                'bg-neutral-100 text-neutral-700': inc.priority === 'Low'
+              }"
+            >
+              {{ inc.priority }}
+            </span>
+          </td>
+          <td class="px-6 py-3 text-sm text-neutral-800">
+            {{ inc.category }}
+          </td>
+          <td class="px-6 py-3 text-xs text-neutral-500">
+            {{ inc.createdOn }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div
+      class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+    >
+      <div>
+        Page <span>{{ assignedPage }}</span> of
+        <span>{{ assignedTotalPages }}</span>
+      </div>
+      <div class="inline-flex items-center gap-1">
+        <button
+          class="px-2.5 py-1 border border-neutral-200 rounded-md text-[11px] text-neutral-700 bg-white hover:bg-neutral-50"
+          [disabled]="assignedPage === 1"
+          (click)="prevAssignedPage()"
+        >
+          Prev
+        </button>
+        <button
+          *ngFor="let p of assignedPages"
+          class="px-2.5 py-1 border border-neutral-200 rounded-md text-[11px]"
+          [ngClass]="
+            p === assignedPage
+              ? 'bg-primary-50 text-primary-700'
+              : 'text-neutral-700'
+          "
+          (click)="goToAssignedPage(p)"
+        >
+          {{ p }}
+        </button>
+        <button
+          class="px-2.5 py-1 border border-neutral-200 rounded-md text-[11px] text-neutral-700 bg-white hover:bg-neutral-50"
+          [disabled]="assignedPage === assignedTotalPages"
+          (click)="nextAssignedPage()"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

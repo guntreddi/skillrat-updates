@@ -1,0 +1,174 @@
+<div class="p-8 space-y-4">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-neutral-900 mb-1">Time entry</h1>
+      <p class="text-sm text-neutral-500">
+        Fill your weekly timesheet by WBS element, hours, and a short description.
+      </p>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <button
+        type="button"
+        class="inline-flex items-center px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+        (click)="navigateWeek(-1)"
+      >
+        <i class="fa-solid fa-chevron-left mr-1"></i>
+        Previous week
+      </button>
+      <div class="px-3 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200 font-medium">
+        {{ weekLabel }}
+      </div>
+      <button
+        type="button"
+        class="inline-flex items-center px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+        (click)="navigateWeek(1)"
+      >
+        Next week
+        <i class="fa-solid fa-chevron-right ml-1"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-neutral-200 shadow-subtle">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-100 gap-4">
+      <div class="text-xs text-neutral-500">
+        Total hours this week:
+        <span class="font-semibold text-neutral-900">{{ grandTotal || 0 }}</span>
+      </div>
+      <div class="text-[11px] text-neutral-400">
+        Add multiple rows for the same weekday as needed.
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-neutral-100 text-xs">
+        <thead class="bg-neutral-50">
+          <tr>
+            <th class="px-4 py-3 text-left font-semibold text-neutral-500 uppercase tracking-wide text-[11px] w-40">
+              Week day
+            </th>
+            <th class="px-4 py-3 text-left font-semibold text-neutral-500 uppercase tracking-wide text-[11px]">
+              Project (WBS)
+            </th>
+            <th class="px-3 py-3 text-right font-semibold text-neutral-500 uppercase tracking-wide text-[11px] w-20">
+              Hours
+            </th>
+            <th class="px-4 py-3 text-left font-semibold text-neutral-500 uppercase tracking-wide text-[11px]">
+              Notes
+            </th>
+            <th class="px-3 py-3 text-right text-[11px] font-semibold text-neutral-500">
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-100">
+          <ng-container *ngFor="let day of days; let dayIndex = index">
+            <tr
+              *ngFor="let entry of day.entries; let entryIndex = index; let isFirst = first"
+              class="align-top hover:bg-neutral-50/60"
+            >
+              <td class="px-4 py-3 text-xs text-neutral-800">
+                <div class="font-medium">{{ day.label }}</div>
+                <div class="text-[11px] text-neutral-500">{{ day.date }}</div>
+                <div class="text-[11px] text-neutral-500 mt-1">
+                  Day total: <span class="font-semibold">{{ getDayTotal(day) || 0 }} hrs</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-xs">
+                <select
+                  class="w-full px-2 py-1.5 border border-neutral-200 rounded-md bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300 text-[11px]"
+                  [ngModel]="entry.wbsCode"
+                  (ngModelChange)="onWbsChange(dayIndex, entryIndex, $event)"
+                >
+                  <option [ngValue]="null">Select WBS</option>
+                  <option *ngFor="let w of availableWbs" [ngValue]="w.code">
+                    {{ w.code }} — {{ w.label }}
+                  </option>
+                </select>
+              </td>
+              <td class="px-3 py-3 text-xs text-right">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  class="w-full px-2 py-1.5 border border-neutral-200 rounded-md text-[11px] text-right focus:outline-none focus:ring-1 focus:ring-primary-300"
+                  [(ngModel)]="entry.hours"
+                />
+              </td>
+              <td class="px-4 py-3 text-xs">
+                <textarea
+                  rows="2"
+                  maxlength="160"
+                  placeholder="What did you work on?"
+                  class="w-full px-2 py-1.5 border border-neutral-200 rounded-md text-[11px] text-neutral-700 focus:outline-none focus:ring-1 focus:ring-primary-300 resize-none"
+                  [(ngModel)]="entry.description"
+                ></textarea>
+              </td>
+              <td class="px-3 py-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    class="px-2 py-1 rounded-md border border-dashed border-neutral-300 text-[11px] text-neutral-700 hover:bg-neutral-50"
+                    (click)="addEntry(dayIndex)"
+                  >
+                    <i class="fa-solid fa-plus mr-1"></i>
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    class="px-2 py-1 rounded-md text-[11px] text-rose-600 hover:bg-rose-50"
+                    (click)="removeEntry(dayIndex, entryIndex)"
+                  >
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="day.entries.length === 0" class="hover:bg-neutral-50/60">
+              <td class="px-4 py-3 text-xs text-neutral-800">
+                <div class="font-medium">{{ day.label }}</div>
+                <div class="text-[11px] text-neutral-500">{{ day.date }}</div>
+              </td>
+              <td colspan="3" class="px-4 py-3 text-[11px] text-neutral-500">
+                No entries yet for this day. Click "Add" to log time.
+              </td>
+              <td class="px-3 py-3 text-right">
+                <button
+                  type="button"
+                  class="px-2 py-1 rounded-md border border-dashed border-neutral-300 text-[11px] text-neutral-700 hover:bg-neutral-50"
+                  (click)="addEntry(dayIndex)"
+                >
+                  <i class="fa-solid fa-plus mr-1"></i>
+                  Add
+                </button>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex items-center justify-between px-6 py-4 border-t border-neutral-100 bg-neutral-50 text-xs">
+      <div class="text-neutral-500">
+        Changes are not sent to your manager until you click <span class="font-semibold">Submit</span>.
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="px-4 py-2 rounded-lg border border-neutral-300 text-neutral-700 hover:bg-white"
+          (click)="saveDraft()"
+        >
+          Save as draft
+        </button>
+        <button
+          type="button"
+          class="px-4 py-2 rounded-lg bg-primary text-white font-medium hover:bg-primary-700"
+          (click)="submit()"
+        >
+          Submit
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

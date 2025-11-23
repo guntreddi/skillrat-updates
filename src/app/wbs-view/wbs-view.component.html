@@ -1,0 +1,423 @@
+<div id="wbs-view" class="p-8">
+  <!-- List mode -->
+  <ng-container *ngIf="!selectedWbs">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-semibold text-neutral-900">WBS Elements</h1>
+        <p class="text-sm text-neutral-500 mt-1">
+          List of WBS elements across projects.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="inline-flex items-center px-4 py-2 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+        (click)="openNewWbsModal()"
+      >
+        <i class="fa-solid fa-plus mr-2"></i>
+        New WBS
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6">
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-neutral-100"
+      >
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <i
+              class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"
+            ></i>
+            <input
+              type="text"
+              placeholder="Search WBS or project"
+              class="pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="searchTerm"
+            />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <div>
+            <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+              Project name
+            </label>
+            <select
+              class="block w-48 text-xs border border-neutral-200 rounded-lg bg-neutral-50 px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="projectFilter"
+            >
+              <option value="All">All</option>
+              <option *ngFor="let name of projectNames" [value]="name">
+                {{ name }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <table class="min-w-full divide-y divide-neutral-100 text-sm">
+        <thead class="bg-neutral-50">
+          <tr>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              WBS Code
+            </th>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              Project name
+            </th>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              Valid from
+            </th>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              Valid to
+            </th>
+            <th
+              class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+            >
+              Resources
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-100">
+          <tr
+            *ngFor="let wbs of pagedWbs"
+            class="hover:bg-neutral-50 cursor-pointer"
+            (click)="viewDetails(wbs)"
+          >
+            <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+              {{ wbs.code }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ wbs.projectName }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ wbs.validFrom }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ wbs.validTo }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ wbs.resources }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div
+        class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+      >
+        <div>
+          Page {{ currentPage }} of {{ totalPages }}
+        </div>
+        <div class="inline-flex items-center gap-1">
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="goToPreviousPage()"
+            [disabled]="currentPage === 1"
+          >
+            Prev
+          </button>
+          <ng-container *ngFor="let page of pages">
+            <button
+              type="button"
+              class="px-2.5 py-1 rounded-md border text-[11px]"
+              [ngClass]="page === currentPage ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+          </ng-container>
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="goToNextPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- New WBS modal -->
+    <div
+      *ngIf="newWbsModalOpen"
+      class="fixed inset-0 z-40 flex items-center justify-center bg-black/40"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-subtle border border-neutral-100 w-full max-w-lg"
+      >
+        <div
+          class="px-5 py-3 border-b border-neutral-100 flex items-center justify-between"
+        >
+          <div>
+            <h3 class="text-sm font-semibold text-neutral-800">New WBS</h3>
+            <p class="text-[11px] text-neutral-500 mt-0.5">
+              You can assign or change the project for this WBS inside the WBS
+              details screen.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="w-7 h-7 inline-flex items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100"
+            (click)="closeNewWbsModal()"
+          >
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+        <div class="px-5 py-4 space-y-3 text-sm">
+          <div>
+            <label
+              class="block text-[11px] font-medium text-neutral-500 mb-1"
+              >Code</label
+            >
+            <input
+              type="text"
+              class="w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="newWbs.code"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                class="block text-[11px] font-medium text-neutral-500 mb-1"
+                >Valid from</label
+              >
+              <input
+                type="date"
+                class="w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+                [(ngModel)]="newWbs.validFrom"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-[11px] font-medium text-neutral-500 mb-1"
+                >Valid to</label
+              >
+              <input
+                type="date"
+                class="w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+                [(ngModel)]="newWbs.validTo"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              class="block text-[11px] font-medium text-neutral-500 mb-1"
+              >Description</label
+            >
+            <textarea
+              rows="3"
+              class="w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300 resize-none"
+              [(ngModel)]="newWbs.description"
+            ></textarea>
+          </div>
+        </div>
+        <div
+          class="px-5 py-3 border-t border-neutral-100 flex items-center justify-end gap-2"
+        >
+          <button
+            type="button"
+            class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+            (click)="closeNewWbsModal()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-white hover:bg-primary-700 shadow-subtle disabled:opacity-60 disabled:cursor-not-allowed"
+            (click)="createNewWbs()"
+          >
+            <i class="fa-solid fa-plus mr-2 text-[10px]"></i>
+            Create
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Details mode -->
+  <ng-container *ngIf="selectedWbs">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+          (click)="backToList()"
+        >
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <div class="flex items-center text-xs text-neutral-500">
+            <span
+              class="hover:underline cursor-pointer"
+              (click)="backToList()"
+              >WBS Elements</span
+            >
+            <span class="mx-1">/</span>
+            <span class="text-neutral-700">{{ selectedWbs.code }}</span>
+          </div>
+          <h1 class="text-2xl font-semibold text-neutral-900 mt-1">
+            {{ selectedWbs.projectName }}
+          </h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+          *ngIf="hasUnsavedChanges"
+          (click)="revertChanges()"
+        >
+          <i class="fa-solid fa-rotate-left mr-2 text-[10px]"></i>
+          Revert
+        </button>
+        <button
+          type="button"
+          class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-white hover:bg-primary-700 shadow-subtle disabled:opacity-60 disabled:cursor-not-allowed"
+          [disabled]="!hasUnsavedChanges"
+          (click)="saveChanges()"
+        >
+          <i class="fa-solid fa-floppy-disk mr-2 text-[10px]"></i>
+          Save
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6">
+      <div class="px-6 py-4 border-b border-neutral-100">
+        <h2 class="text-sm font-semibold text-neutral-800">WBS details</h2>
+        <p class="text-xs text-neutral-500 mt-1">
+          Overview of this WBS element.
+        </p>
+      </div>
+      <div class="px-6 py-4 grid grid-cols-2 gap-4 text-sm text-neutral-800">
+        <div>
+          <p class="text-xs font-medium text-neutral-500">WBS Code</p>
+          <p class="mt-1">{{ selectedWbs.code }}</p>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-neutral-500">Project</p>
+          <div class="mt-1 flex items-center gap-2">
+            <span class="text-sm text-neutral-800 flex-1 truncate">
+              {{ selectedWbs.projectName }}
+            </span>
+            <button
+              type="button"
+              class="inline-flex items-center px-3 py-1.5 text-xs font-medium border border-neutral-200 rounded-lg text-neutral-700 hover:bg-neutral-50"
+              (click)="openProjectModal()"
+            >
+              <i class="fa-solid fa-folder-open mr-2 text-[10px]"></i>
+              Change project
+            </button>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-neutral-500">Valid from</p>
+          <div class="mt-1 relative">
+            <input
+              type="date"
+              class="w-full pl-3 pr-9 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="selectedWbs.validFrom"
+            />
+            <span
+              class="absolute inset-y-0 right-3 flex items-center text-neutral-400 pointer-events-none"
+            >
+              <i class="fa-solid fa-calendar-days text-[11px]"></i>
+            </span>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-neutral-500">Valid to</p>
+          <div class="mt-1 relative">
+            <input
+              type="date"
+              class="w-full pl-3 pr-9 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="selectedWbs.validTo"
+            />
+            <span
+              class="absolute inset-y-0 right-3 flex items-center text-neutral-400 pointer-events-none"
+            >
+              <i class="fa-solid fa-calendar-days text-[11px]"></i>
+            </span>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-neutral-500">Resources</p>
+          <p class="mt-1">{{ selectedWbs.resources }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project selection modal -->
+    <div
+      *ngIf="projectModalOpen"
+      class="fixed inset-0 z-40 flex items-center justify-center bg-black/40"
+    >
+      <div class="bg-white rounded-2xl shadow-subtle border border-neutral-100 w-full max-w-lg">
+        <div class="px-5 py-3 border-b border-neutral-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-neutral-800">
+            Select project
+          </h3>
+          <button
+            type="button"
+            class="w-7 h-7 inline-flex items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100"
+            (click)="closeProjectModal()"
+          >
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+        <div class="px-5 py-3 border-b border-neutral-100 flex items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <i
+              class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"
+            ></i>
+            <input
+              type="text"
+              placeholder="Search projects"
+              class="w-full pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="projectSearchTerm"
+            />
+          </div>
+        </div>
+        <div class="max-h-64 overflow-y-auto">
+          <ul class="divide-y divide-neutral-100">
+            <li
+              *ngFor="let project of filteredProjects"
+              class="px-5 py-2.5 hover:bg-neutral-50 cursor-pointer flex items-center justify-between"
+              (click)="selectProjectForWbs(project)"
+            >
+              <div class="flex flex-col">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary-50 text-primary-700"
+                  >
+                    {{ project.code }}
+                  </span>
+                  <span class="text-sm text-neutral-900">
+                    {{ project.name }}
+                  </span>
+                </div>
+                <span class="mt-0.5 text-[11px] text-neutral-500">
+                  {{ project.manager }}
+                </span>
+              </div>
+              <i
+                class="fa-solid fa-check text-xs text-primary"
+                *ngIf="selectedWbs?.projectName === project.name"
+              ></i>
+            </li>
+            <li *ngIf="filteredProjects.length === 0" class="px-5 py-3 text-xs text-neutral-500">
+              No projects found.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

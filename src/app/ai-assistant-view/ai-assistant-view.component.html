@@ -1,0 +1,41 @@
+<div class="p-8 h-full flex flex-col">
+  <div class="flex-1 flex flex-col items-center justify-center">
+    <div class="w-full max-w-3xl mx-auto space-y-8">
+      <div class="text-center space-y-3">
+        <h1 class="text-3xl font-semibold text-neutral-900 tracking-tight">
+          Hello, {{ currentUserName }}
+        </h1>
+        <p class="text-sm text-neutral-500">
+          How can we assist you today?
+        </p>
+      </div>
+
+      <div>
+        <div
+          class="w-full flex items-center bg-white border border-neutral-200 rounded-full shadow-subtle px-4 py-3">
+          <button type="button" class="text-neutral-400 hover:text-neutral-600 mr-3">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+          <input
+            type="text"
+            [(ngModel)]="query"
+            (keyup.enter)="send()"
+            placeholder="Ask anything"
+            class="flex-1 bg-transparent outline-none text-sm text-neutral-900 placeholder:text-neutral-400"
+          />
+          <button type="button" class="text-neutral-400 hover:text-neutral-600 mx-3">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+          <button
+            type="button"
+            class="text-neutral-500 hover:text-neutral-700 disabled:text-neutral-300"
+            (click)="send()"
+            [disabled]="!query.trim()"
+          >
+            <i class="fa-solid fa-wave-square"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

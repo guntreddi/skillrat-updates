@@ -1,0 +1,67 @@
+<div id="bands-view" class="p-8">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-semibold text-neutral-900">Bands</h1>
+      <p class="text-sm text-neutral-500 mt-1">
+        Bands with experience ranges and maximum salary guidelines.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="inline-flex items-center px-4 py-2 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+    >
+      <i class="fa-solid fa-plus mr-2"></i>
+      Add band
+    </button>
+  </div>
+
+  <div class="flex items-center justify-between mb-4">
+    <div class="relative w-64">
+      <span class="absolute inset-y-0 left-3 flex items-center text-neutral-400">
+        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+      </span>
+      <input
+        type="text"
+        placeholder="Search by band, experience, salary"
+        class="w-full pl-8 pr-3 py-2 text-sm border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+        [(ngModel)]="searchTerm"
+      />
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6">
+    <table class="min-w-full divide-y divide-neutral-100 text-sm">
+      <thead class="bg-neutral-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+            Band
+          </th>
+          <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+            Experience range
+          </th>
+          <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+            Maximum salary
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        <tr *ngFor="let b of filteredBands" class="hover:bg-neutral-50">
+          <td class="px-6 py-3 text-sm text-neutral-800">
+            {{ b.band }}
+          </td>
+          <td class="px-6 py-3 text-sm text-neutral-800">
+            {{ b.experienceRange }}
+          </td>
+          <td class="px-6 py-3 text-sm text-neutral-800">
+            ₹{{ b.maxSalary | number: '1.0-0' }}
+          </td>
+        </tr>
+        <tr *ngIf="filteredBands.length === 0">
+          <td class="px-6 py-4 text-xs text-neutral-500" colspan="3">
+            No bands match your search.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

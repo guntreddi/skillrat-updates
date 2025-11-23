@@ -1,0 +1,554 @@
+<div id="holiday-calendars-view" class="p-8">
+  <!-- List mode: city/project calendars (no dates) -->
+  <ng-container *ngIf="!selectedCalendar">
+    <!-- Create calendar popup overlay -->
+    <div
+      *ngIf="isCreating"
+      class="fixed inset-0 z-30 flex items-center justify-center bg-black/30"
+    >
+      <div
+        class="bg-white rounded-2xl border border-neutral-100 shadow-subtle w-full max-w-md p-6 relative"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs font-medium text-primary uppercase tracking-wide">
+              New holiday calendar
+            </p>
+            <h2 class="text-lg font-semibold text-neutral-900 mt-1">
+              Create calendar
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="w-8 h-8 inline-flex items-center justify-center rounded-full border border-neutral-200 text-neutral-500 hover:bg-neutral-50"
+            (click)="cancelCreate()"
+          >
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 text-sm">
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              Country <span class="text-red-500">*</span>
+            </label>
+            <select
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="newCalendarCountry"
+            >
+              <option value="">Select country</option>
+              <option *ngFor="let c of countries" [ngValue]="c">{{ c }}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              City (optional)
+            </label>
+            <select
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="newCalendarCity"
+            >
+              <option value="">Global (no specific city)</option>
+              <option *ngFor="let city of availableCities" [ngValue]="city">
+                {{ city }}
+              </option>
+            </select>
+            <p class="mt-1 text-[11px] text-neutral-500">
+              Leave empty to create a global calendar or select a city for
+              city-specific holidays.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              Project (optional)
+            </label>
+            <select
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="newCalendarProject"
+            >
+              <option value="">No specific project</option>
+              <option *ngFor="let p of availableProjects" [ngValue]="p">
+                {{ p }}
+              </option>
+            </select>
+            <p class="mt-1 text-[11px] text-neutral-500">
+              Choose a project to make this calendar project-specific (city is
+              optional).
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-2 text-xs">
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+            (click)="cancelCreate()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg bg-primary text-white font-medium shadow-subtle hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="saveNewCalendar()"
+            [disabled]="!newCalendarCountry"
+          >
+            Save calendar
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-semibold text-neutral-900">Holiday Calendars</h1>
+        <p class="text-sm text-neutral-500 mt-1">
+          List of holidays by city and project with quick filters.
+        </p>
+      </div>
+      <div>
+        <button
+          type="button"
+          class="inline-flex items-center px-4 py-2 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+          (click)="onAddCalendar()"
+        >
+          <i class="fa-solid fa-plus mr-2"></i>
+          Add calendar
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mb-4">
+      <div class="relative w-64">
+        <span class="absolute inset-y-0 left-3 flex items-center text-neutral-400">
+          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+        </span>
+        <input
+          type="text"
+          placeholder="Search by calendar code, city or project"
+          class="w-full pl-8 pr-3 py-2 text-sm border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+
+      <div class="flex items-center space-x-6">
+        <div class="flex items-center space-x-3">
+          <label class="text-xs font-medium text-neutral-500">City</label>
+          <select
+            class="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            [(ngModel)]="cityFilter"
+          >
+            <option value="All">All</option>
+            <option *ngFor="let city of cities" [ngValue]="city">{{ city }}</option>
+          </select>
+        </div>
+        <div class="flex items-center space-x-3">
+          <label class="text-xs font-medium text-neutral-500">Project</label>
+          <select
+            class="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            [(ngModel)]="projectFilter"
+          >
+            <option value="All">All</option>
+            <option *ngFor="let prj of projects" [ngValue]="prj">{{ prj }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6">
+      <table class="min-w-full divide-y divide-neutral-100 text-sm">
+        <thead class="bg-neutral-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Calendar code
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              City
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Project
+            </th>
+            <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+              Number of holidays
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-100">
+          <tr
+            *ngFor="let cal of pagedCalendars"
+            class="hover:bg-neutral-50 cursor-pointer"
+            (click)="viewDetails(cal)"
+          >
+            <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+              {{ cal.code }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ cal.city }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ cal.projectName || '-' }}
+            </td>
+            <td class="px-6 py-3 text-sm text-neutral-800">
+              {{ cal.numberOfHolidays }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div
+        class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+      >
+        <div>
+          Page {{ currentPage }} of {{ totalPages }}
+        </div>
+        <div class="inline-flex items-center gap-1">
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="goToPreviousPage()"
+            [disabled]="currentPage === 1"
+          >
+            Prev
+          </button>
+          <ng-container *ngFor="let page of pages">
+            <button
+              type="button"
+              class="px-2.5 py-1 rounded-md border text-[11px]"
+              [ngClass]="page === currentPage ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+          </ng-container>
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            (click)="goToNextPage()"
+            [disabled]="currentPage === totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Details mode: holidays inside a selected calendar -->
+  <ng-container *ngIf="selectedCalendar">
+    <!-- Add holiday popup overlay -->
+    <div
+      *ngIf="isAddingHoliday"
+      class="fixed inset-0 z-40 flex items-center justify-center bg-black/30"
+    >
+      <div
+        class="bg-white rounded-2xl border border-neutral-100 shadow-subtle w-full max-w-md p-6 relative"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs font-medium text-primary uppercase tracking-wide">
+              New holiday
+            </p>
+            <h2 class="text-lg font-semibold text-neutral-900 mt-1">
+              Add holiday
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="w-8 h-8 inline-flex items-center justify-center rounded-full border border-neutral-200 text-neutral-500 hover:bg-neutral-50"
+            (click)="cancelAddHoliday()"
+          >
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 text-sm">
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              Holiday code
+            </label>
+            <input
+              type="text"
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="newHolidayCode"
+              placeholder="e.g. HOL-008"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              Name
+            </label>
+            <input
+              type="text"
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="newHolidayName"
+              placeholder="e.g. Founders Day"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              Date
+            </label>
+            <input
+              type="date"
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="newHolidayDate"
+            />
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-2 text-xs">
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+            (click)="cancelAddHoliday()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg bg-primary text-white font-medium shadow-subtle hover:bg-primary-700"
+            (click)="saveNewHoliday()"
+          >
+            Save holiday
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Edit holiday popup overlay -->
+    <div
+      *ngIf="editingHoliday"
+      class="fixed inset-0 z-40 flex items-center justify-center bg-black/30"
+    >
+      <div
+        class="bg-white rounded-2xl border border-neutral-100 shadow-subtle w-full max-w-md p-6 relative"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs font-medium text-primary uppercase tracking-wide">
+              Edit holiday
+            </p>
+            <h2 class="text-lg font-semibold text-neutral-900 mt-1">
+              {{ editingHoliday.code }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="w-8 h-8 inline-flex items-center justify-center rounded-full border border-neutral-200 text-neutral-500 hover:bg-neutral-50"
+            (click)="cancelEditHoliday()"
+          >
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 text-sm">
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              Holiday code
+            </label>
+            <input
+              type="text"
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="editHolidayCode"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              Name
+            </label>
+            <input
+              type="text"
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="editHolidayName"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-neutral-700 mb-1">
+              Date
+            </label>
+            <input
+              type="date"
+              class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+              [(ngModel)]="editHolidayDate"
+            />
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-2 text-xs">
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+            (click)="cancelEditHoliday()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg bg-primary text-white font-medium shadow-subtle hover:bg-primary-700"
+            (click)="saveEditHoliday()"
+          >
+            Save changes
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+          (click)="backToList()"
+        >
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <div class="flex items-center text-xs text-neutral-500">
+            <span class="hover:underline cursor-pointer" (click)="backToList()"
+              >Holidays</span
+            >
+            <span class="mx-1">/</span>
+            <span class="text-neutral-700">{{ selectedCalendar.code }}</span>
+          </div>
+          <h1 class="text-2xl font-semibold text-neutral-900 mt-1">
+            {{ selectedCalendar.city }}
+            <span *ngIf="selectedCalendar.projectName">
+              • {{ selectedCalendar.projectName }}
+            </span>
+          </h1>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+      <div class="col-span-12">
+        <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-6 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-neutral-900">Holidays in this calendar</h2>
+            <div class="flex items-center gap-4">
+              <button
+                type="button"
+                class="inline-flex items-center px-3 py-1.5 text-[11px] font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+                (click)="startAddHoliday()"
+              >
+                <i class="fa-solid fa-plus mr-1"></i>
+                Add holiday
+              </button>
+              <div class="relative w-56">
+                <span
+                  class="absolute inset-y-0 left-3 flex items-center text-neutral-400"
+                >
+                  <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                </span>
+                <input
+                  type="text"
+                  placeholder="Search by code or name"
+                  class="w-full pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  [(ngModel)]="holidaySearchTerm"
+                />
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-[11px] font-medium text-neutral-500"
+                  >Year</label
+                >
+                <select
+                  class="px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  [(ngModel)]="holidayYearFilter"
+                >
+                  <option value="All">All</option>
+                  <option *ngFor="let y of holidayYears" [value]="y">
+                    {{ y }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <table class="min-w-full divide-y divide-neutral-100 text-sm">
+            <thead class="bg-neutral-50">
+              <tr>
+                <th class="px-4 py-2 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+                  Holiday code
+                </th>
+                <th class="px-4 py-2 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+                  Name
+                </th>
+                <th class="px-4 py-2 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+                  Date
+                </th>
+                <th class="px-4 py-2 text-right text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-100">
+              <tr *ngFor="let hol of pagedHolidaysForSelected">
+                <td class="px-4 py-2 text-xs font-medium text-neutral-500">
+                  {{ hol.code }}
+                </td>
+                <td class="px-4 py-2 text-sm text-neutral-800">
+                  {{ hol.name }}
+                </td>
+                <td class="px-4 py-2 text-sm text-neutral-800">
+                  {{ hol.date }}
+                </td>
+                <td class="px-4 py-2 text-xs text-right">
+                  <button
+                    type="button"
+                    class="inline-flex items-center px-2 py-1 mr-1 rounded-md border border-neutral-200 text-[11px] text-neutral-700 hover:bg-neutral-50"
+                    (click)="startEditHoliday(hol)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex items-center px-2 py-1 rounded-md border border-red-200 text-[11px] text-red-600 hover:bg-red-50"
+                    (click)="deleteHoliday(hol)"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="holidaysForSelected.length === 0">
+                <td class="px-4 py-3 text-xs text-neutral-500" colspan="4">
+                  No holidays defined for this calendar yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div
+            class="flex items-center justify-between px-1 py-2 mt-2 border-t border-neutral-100 text-[11px] text-neutral-600"
+          >
+            <div>
+              Page {{ holidayCurrentPage }} of {{ holidayTotalPages }}
+            </div>
+            <div class="inline-flex items-center gap-1">
+              <button
+                class="px-2.5 py-1 border border-neutral-200 rounded-md text-[11px] text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                (click)="goToPreviousHolidayPage()"
+                [disabled]="holidayCurrentPage === 1"
+              >
+                Prev
+              </button>
+              <button
+                *ngFor="let p of holidayPages"
+                class="px-2.5 py-1 border border-neutral-200 rounded-md text-[11px]"
+                [class.bg-primary-50]="p === holidayCurrentPage"
+                [class.text-primary-700]="p === holidayCurrentPage"
+                [class.text-neutral-700]="p !== holidayCurrentPage"
+                (click)="goToHolidayPage(p)"
+              >
+                {{ p }}
+              </button>
+              <button
+                class="px-2.5 py-1 border border-neutral-200 rounded-md text-[11px] text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                (click)="goToNextHolidayPage()"
+                [disabled]="holidayCurrentPage === holidayTotalPages"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

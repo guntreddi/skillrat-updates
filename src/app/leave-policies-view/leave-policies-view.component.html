@@ -1,0 +1,410 @@
+<div id="leave-policies-view" class="p-8">
+  <!-- Header and filters when no policy is selected (list mode) -->
+  <div class="flex items-center justify-between mb-6" *ngIf="!selectedPolicy">
+    <div>
+      <h1 class="text-2xl font-semibold text-neutral-900">Leave Policies</h1>
+      <p class="text-sm text-neutral-500 mt-1">
+        Leave policies by country and band with accrual and carry forward rules.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="inline-flex items-center px-4 py-2 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+    >
+      <i class="fa-solid fa-plus mr-2"></i>
+      Add policy
+    </button>
+  </div>
+
+  <div class="flex items-center justify-between mb-4" *ngIf="!selectedPolicy">
+    <div class="relative w-64">
+      <span class="absolute inset-y-0 left-3 flex items-center text-neutral-400">
+        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+      </span>
+      <input
+        type="text"
+        placeholder="Search by code, country, band"
+        class="w-full pl-8 pr-3 py-2 text-sm border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+        [(ngModel)]="searchTerm"
+      />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 text-xs">
+      <div>
+        <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+          Country
+        </label>
+        <select
+          class="block w-40 text-xs border border-neutral-200 rounded-lg bg-white px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="countryFilter"
+        >
+          <option *ngFor="let c of countries" [ngValue]="c">{{ c }}</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+          Credit type
+        </label>
+        <select
+          class="block w-44 text-xs border border-neutral-200 rounded-lg bg-white px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="creditTypeFilter"
+        >
+          <option *ngFor="let t of creditTypes" [ngValue]="t">{{ t }}</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+          Band
+        </label>
+        <select
+          class="block w-36 text-xs border border-neutral-200 rounded-lg bg-white px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="bandFilter"
+        >
+          <option *ngFor="let b of bands" [ngValue]="b">{{ b }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- List mode -->
+  <div
+    class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6"
+    *ngIf="!selectedPolicy"
+  >
+    <table class="min-w-full divide-y divide-neutral-100 text-sm">
+      <thead class="bg-neutral-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+            Code
+          </th>
+          <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+            Country
+          </th>
+          <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+            Credit type
+          </th>
+          <th class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+            Band
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        <tr
+          *ngFor="let p of pagedPolicies"
+          class="hover:bg-neutral-50 cursor-pointer"
+          (click)="selectPolicy(p)"
+        >
+          <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+            {{ p.code }}
+          </td>
+          <td class="px-6 py-3 text-sm text-neutral-800">
+            {{ p.country }}
+          </td>
+          <td class="px-6 py-3 text-sm text-neutral-800">
+            {{ p.creditType }}
+          </td>
+          <td class="px-6 py-3 text-sm text-neutral-800">
+            {{ p.band }}
+          </td>
+        </tr>
+        <tr *ngIf="filteredPolicies.length === 0">
+          <td class="px-6 py-4 text-xs text-neutral-500" colspan="4">
+            No leave policies match your filters.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div
+      class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+    >
+      <div>
+        Page {{ currentPage }} of {{ totalPages }}
+      </div>
+      <div class="inline-flex items-center gap-1">
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="goToPreviousPage()"
+          [disabled]="currentPage === 1"
+        >
+          Prev
+        </button>
+        <ng-container *ngFor="let page of pages">
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border text-[11px]"
+            [ngClass]="
+              page === currentPage
+                ? 'border-primary-500 bg-primary-50 text-primary-700'
+                : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'
+            "
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        </ng-container>
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="goToNextPage()"
+          [disabled]="currentPage === totalPages"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details mode -->
+  <div *ngIf="selectedPolicy && editablePolicy" class="space-y-6">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+          (click)="backToList()"
+        >
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <div class="text-xs text-neutral-500">Leave Policies</div>
+          <div class="text-sm font-medium text-neutral-900">
+            {{ editablePolicy.code }} • {{ editablePolicy.country }} •
+            {{ editablePolicy.band }}
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <button
+          type="button"
+          class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+          (click)="cancelEdit()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-primary text-white font-medium hover:bg-primary-700"
+          (click)="savePolicy()"
+        >
+          Save changes
+        </button>
+      </div>
+    </div>
+
+    <!-- Leave types card -->
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle">
+      <div
+        class="flex items-center justify-between px-6 py-4 border-b border-neutral-100"
+      >
+        <h2 class="text-sm font-semibold text-neutral-900">Leave types</h2>
+        <div class="flex items-center gap-2 text-xs">
+          <input
+            type="text"
+            class="w-40 border border-neutral-200 rounded-lg px-2 py-1 text-xs"
+            placeholder="Leave type name"
+            [(ngModel)]="newLeaveTypeName"
+          />
+          <input
+            type="number"
+            min="0"
+            class="w-28 border border-neutral-200 rounded-lg px-2 py-1 text-xs"
+            placeholder="Days / year"
+            [(ngModel)]="newLeaveTypeDays"
+          />
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-primary text-white hover:bg-primary-700 text-xs"
+            (click)="addLeaveType()"
+          >
+            Add
+          </button>
+        </div>
+      </div>
+
+      <div class="px-6 py-4">
+        <table class="min-w-full divide-y divide-neutral-100 text-sm">
+          <thead class="bg-neutral-50">
+            <tr>
+              <th class="px-4 py-2 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+                Leave type
+              </th>
+              <th class="px-4 py-2 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+                Days per year
+              </th>
+              <th class="px-4 py-2 text-right text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-neutral-100">
+            <tr *ngFor="let lt of editablePolicy.leaveTypes; let i = index">
+              <td class="px-4 py-2 text-sm text-neutral-800">
+                <input
+                  type="text"
+                  class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-xs"
+                  [(ngModel)]="lt.name"
+                />
+              </td>
+              <td class="px-4 py-2 text-sm text-neutral-800">
+                <input
+                  type="number"
+                  min="0"
+                  class="w-28 border border-neutral-200 rounded-lg px-2 py-1 text-xs"
+                  [(ngModel)]="lt.daysPerYear"
+                />
+              </td>
+              <td class="px-4 py-2 text-right text-xs">
+                <button
+                  type="button"
+                  class="inline-flex items-center px-2 py-1 rounded-md border border-red-200 text-[11px] text-red-600 hover:bg-red-50"
+                  (click)="removeLeaveType(i)"
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="editablePolicy.leaveTypes.length === 0">
+              <td class="px-4 py-3 text-xs text-neutral-500" colspan="3">
+                No leave types configured. Add Casual, Sick, or Earned Leave.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Rules card -->
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle">
+      <div
+        class="flex items-center justify-between px-6 py-4 border-b border-neutral-100"
+      >
+        <h2 class="text-sm font-semibold text-neutral-900">Leave rules</h2>
+      </div>
+
+      <div class="px-6 py-4 text-sm space-y-6">
+        <!-- Accrual settings -->
+        <div>
+          <div class="text-xs font-semibold text-neutral-500 mb-2">
+            Accrual settings
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+            <label class="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                class="rounded border-neutral-300"
+                [(ngModel)]="editablePolicy.accrualMonthly"
+              />
+              <span>Monthly accrual (e.g., 1.5 EL per month)</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                class="rounded border-neutral-300"
+                [(ngModel)]="editablePolicy.accrualQuarterly"
+              />
+              <span>Quarterly</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                class="rounded border-neutral-300"
+                [(ngModel)]="editablePolicy.accrualYearlyCredit"
+              />
+              <span>Yearly credit (e.g., 12 SL per year)</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                class="rounded border-neutral-300"
+                [(ngModel)]="editablePolicy.accrualOnJoiningProportionate"
+              />
+              <span>On joining month proportionate</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+              <input
+                type="checkbox"
+                class="rounded border-neutral-300"
+                [(ngModel)]="editablePolicy.accrualNoneDirectAllocation"
+              />
+              <span>No accrual (direct allocation)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Carry forward & Encashment -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <label class="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              class="rounded border-neutral-300"
+              [(ngModel)]="editablePolicy.carryForwardAllowed"
+            />
+            <span>Carry forward allowed</span>
+          </label>
+          <label class="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              class="rounded border-neutral-300"
+              [(ngModel)]="editablePolicy.encashmentAllowed"
+            />
+            <span>Encashment allowed</span>
+          </label>
+        </div>
+
+        <!-- Negative balance rules -->
+        <div class="space-y-2 text-xs">
+          <div class="font-semibold text-neutral-500">
+            Negative balance rules
+          </div>
+          <label class="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              class="rounded border-neutral-300"
+              [(ngModel)]="editablePolicy.allowNegativeBalance"
+            />
+            <span>Allow negative leave balance?</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-3 ml-5">
+            <span class="text-neutral-500">Max negative limit</span>
+            <input
+              type="number"
+              class="w-24 border border-neutral-200 rounded-lg px-2 py-1 text-xs"
+              [(ngModel)]="editablePolicy.maxNegativeLimit"
+            />
+            <span class="text-neutral-400 text-[11px]">e.g., -3 days</span>
+          </div>
+          <label class="inline-flex items-center gap-2 ml-5">
+            <input
+              type="checkbox"
+              class="rounded border-neutral-300"
+              [(ngModel)]="editablePolicy.autoConvertNegativeToLOP"
+            />
+            <span>Auto convert negative leave to LOP if not allowed</span>
+          </label>
+        </div>
+
+        <!-- Clubbing and probation -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <label class="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              class="rounded border-neutral-300"
+              [(ngModel)]="editablePolicy.blockClubCLAndSL"
+            />
+            <span>Cannot club CL + Sick Leave (blocked)</span>
+          </label>
+          <label class="inline-flex items-center gap-2">
+            <input
+              type="checkbox"
+              class="rounded border-neutral-300"
+              [(ngModel)]="editablePolicy.applicableDuringProbation"
+            />
+            <span>Leave applicable during probation</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

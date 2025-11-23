@@ -1,0 +1,131 @@
+<div id="itsm-new-incident" class="p-8 space-y-4">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <p class="text-xs font-medium text-primary uppercase tracking-wide">
+        New incident
+      </p>
+      <h2 class="text-xl font-semibold text-neutral-900 mt-1">
+        Create a new incident
+      </h2>
+      <p class="text-xs text-neutral-500 mt-1">
+        Provide details so your team can triage and resolve the issue.
+      </p>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <button
+        class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+        type="button"
+        (click)="onCancel()"
+      >
+        Cancel
+      </button>
+      <button
+        class="px-4 py-2 rounded-lg bg-primary text-white font-medium shadow-subtle hover:bg-primary-700"
+        type="button"
+        (click)="submitNewIncident()"
+        [disabled]="submitting"
+      >
+        <span *ngIf="!submitting">Submit incident</span>
+        <span *ngIf="submitting">Submitting...</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-6 space-y-4 max-w-3xl">
+    <div class="grid grid-cols-1 gap-4">
+      <div>
+        <label class="block text-xs font-medium text-neutral-700 mb-1">
+          Title
+        </label>
+        <input
+          type="text"
+          class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+          placeholder="Short summary of the incident"
+          [(ngModel)]="newIncident.title"
+        />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-neutral-700 mb-1">
+          Description
+        </label>
+        <textarea
+          rows="4"
+          class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary-300"
+          placeholder="Describe what happened, impact, and any steps taken so far"
+          [(ngModel)]="newIncident.shortDescription"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-medium text-neutral-700 mb-1">
+          Urgency
+        </label>
+        <select
+          class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="newIncident.urgency"
+        >
+          <option *ngFor="let u of urgencyOptions" [ngValue]="u">
+            {{ u }}
+          </option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-neutral-700 mb-1">
+          Impact
+        </label>
+        <select
+          class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="newIncident.impact"
+        >
+          <option *ngFor="let i of impactOptions" [ngValue]="i">
+            {{ i }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-medium text-neutral-700 mb-1">
+          Category
+        </label>
+        <select
+          class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [ngModel]="newIncident.category"
+          (ngModelChange)="onNewIncidentCategoryChange($event)"
+        >
+          <option *ngFor="let c of categoryOptions" [ngValue]="c">
+            {{ c }}
+          </option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-neutral-700 mb-1">
+          Subcategory
+        </label>
+        <select
+          class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="newIncident.subCategory"
+        >
+          <option *ngFor="let opt of subCategoryOptions" [value]="opt">
+            {{ opt }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="snackbarVisible"
+    class="fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-lg text-sm"
+    [ngClass]="{
+      'bg-emerald-50 text-emerald-800': snackbarType === 'success',
+      'bg-red-50 text-red-800': snackbarType === 'error',
+      'bg-neutral-800 text-white': snackbarType === 'info'
+    }"
+  >
+    {{ snackbarMessage }}
+  </div>
+</div>

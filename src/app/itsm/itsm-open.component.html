@@ -1,0 +1,412 @@
+<div id="itsm-open-incidents" class="p-8 space-y-4">
+  <!-- List view -->
+  <div *ngIf="!selectedIncident" class="space-y-4">
+    <div class="flex items-center justify-between mb-2">
+    <div>
+      <p class="text-xs font-medium text-primary uppercase tracking-wide">
+        Incidents
+      </p>
+      <h2 class="text-xl font-semibold text-neutral-900 mt-1">
+        Open incidents
+      </h2>
+      <p class="text-xs text-neutral-500 mt-1">
+        All incidents that are currently open across your teams.
+      </p>
+    </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle">
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-neutral-100"
+    >
+      <div class="relative w-full max-w-xs">
+        <i
+          class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-[11px]"
+        ></i>
+        <input
+          type="text"
+          placeholder="Search by id, title, or description..."
+          class="w-full pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+          [(ngModel)]="openSearchTerm"
+          (ngModelChange)="openPage = 1"
+        />
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-neutral-500">Priority</span>
+          <select
+            class="px-2.5 py-1.5 border border-neutral-200 rounded-lg bg-white text-xs focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="openPriorityFilter"
+            (ngModelChange)="openPage = 1"
+          >
+            <option value="All">All</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-neutral-500">Status</span>
+          <select
+            class="px-2.5 py-1.5 border border-neutral-200 rounded-lg bg-white text-xs focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="openStatusFilter"
+            (ngModelChange)="openPage = 1"
+          >
+            <option value="All">All</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-neutral-500">Assignee</span>
+          <select
+            class="px-2.5 py-1.5 border border-neutral-200 rounded-lg bg-white text-xs focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="openAssigneeFilter"
+            (ngModelChange)="openPage = 1"
+          >
+            <option value="All">All</option>
+            <option value="Service Desk">Service Desk</option>
+            <option value="SRE Team">SRE Team</option>
+            <option value="L1 Support">L1 Support</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <table class="min-w-full divide-y divide-neutral-100 text-sm">
+      <thead class="bg-neutral-50">
+        <tr>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            ID
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Title
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Priority
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Status
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Assignee
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        <tr
+          *ngFor="let inc of pagedOpenIncidents"
+          class="hover:bg-neutral-50 cursor-pointer"
+          (click)="viewIncident(inc)"
+        >
+          <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+            {{ inc.id }}
+          </td>
+          <td class="px-6 py-3">
+            <p class="text-sm font-medium text-neutral-900">
+              {{ inc.title }}
+            </p>
+            <p
+              *ngIf="inc.description"
+              class="text-xs text-neutral-500"
+            >
+              {{ inc.description }}
+            </p>
+          </td>
+          <td class="px-6 py-3">
+            <span
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+              [ngClass]="{
+                'bg-red-50 text-red-600': inc.priority === 'Critical',
+                'bg-amber-50 text-amber-700': inc.priority === 'High',
+                'bg-yellow-50 text-yellow-700': inc.priority === 'Medium',
+                'bg-neutral-100 text-neutral-700': inc.priority === 'Low'
+              }"
+            >
+              {{ inc.priority }}
+            </span>
+          </td>
+          <td class="px-6 py-3">
+            <span
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700"
+            >
+              {{ inc.status || 'Open' }}
+            </span>
+          </td>
+          <td class="px-6 py-3 text-xs text-neutral-700">
+            {{ inc.assignee || '-' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div
+      class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+    >
+      <div>Page {{ openPage }} of {{ openTotalPages }}</div>
+      <div class="inline-flex items-center gap-1">
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="prevOpenPage()"
+          [disabled]="openPage === 1"
+        >
+          Prev
+        </button>
+        <ng-container *ngFor="let page of openPages">
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border text-[11px]"
+            [ngClass]="
+              page === openPage
+                ? 'border-primary-500 bg-primary-50 text-primary-700'
+                : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'
+            "
+            (click)="goToOpenPage(page)"
+          >
+            {{ page }}
+          </button>
+        </ng-container>
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="nextOpenPage()"
+          [disabled]="openPage === openTotalPages"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- Details view -->
+  <div *ngIf="selectedIncident as inc" class="space-y-4">
+    <button
+      type="button"
+      class="inline-flex items-center px-3 py-1.5 text-xs font-medium bg-neutral-100 text-neutral-700 rounded-lg border border-neutral-200 hover:bg-neutral-200"
+      (click)="closeIncidentDetail()"
+    >
+      <i class="fa-solid fa-arrow-left mr-2"></i>
+      Back to open incidents
+    </button>
+
+    <div class="flex flex-col lg:flex-row gap-6">
+      <!-- Main content -->
+      <div class="flex-1 bg-white rounded-2xl border border-neutral-100 shadow-subtle p-6 space-y-6">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full bg-blue-50 text-blue-700">
+                Open
+              </span>
+              <span class="text-neutral-500 font-medium">{{ inc.id }}</span>
+            </div>
+            <h1 class="text-xl font-semibold text-neutral-900">
+              {{ inc.title }}
+            </h1>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 bg-white hover:bg-neutral-50"
+              (click)="goToIncidentManagement()"
+            >
+              Manage
+            </button>
+          </div>
+        </div>
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-sm font-semibold text-neutral-900 mb-1">Description</h2>
+
+            <!-- View mode -->
+            <div
+              *ngIf="!isEditingDescription; else editDesc"
+              class="text-sm text-neutral-700 cursor-text"
+              (click)="startEditDescription(inc)"
+            >
+              <p *ngIf="inc.description; else noDesc">
+                {{ inc.description }}
+              </p>
+            </div>
+
+            <!-- Edit mode -->
+            <ng-template #editDesc>
+              <div class="border border-neutral-200 rounded-xl">
+                <div class="px-3 py-2 border-b border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+                  <div class="flex items-center gap-2">
+                    <span class="font-medium text-neutral-600">Editing description</span>
+                  </div>
+                </div>
+                <textarea
+                  [(ngModel)]="editDescriptionText"
+                  rows="4"
+                  class="w-full px-3 py-2 text-sm border-0 rounded-b-xl focus:outline-none focus:ring-0"
+                  placeholder="Add more details about the incident"
+                ></textarea>
+              </div>
+              <div class="flex items-center gap-3 mt-3 text-xs">
+                <button
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg bg-primary text-white font-medium shadow-subtle hover:bg-primary-700"
+                  (click)="saveDescription(inc)"
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-700 bg-white hover:bg-neutral-50"
+                  (click)="cancelDescriptionEdit()"
+                >
+                  Cancel
+                </button>
+              </div>
+            </ng-template>
+
+            <ng-template #noDesc>
+              <p class="text-sm text-neutral-400">Click to add a description.</p>
+            </ng-template>
+          </div>
+
+          <div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-neutral-700 mb-1">Category</label>
+                <select
+                  [(ngModel)]="inc.category"
+                  (ngModelChange)="onCategoryChange(inc, $event)"
+                  class="w-full px-3 py-2 text-sm border rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+                >
+                  <option value="Cloud">Cloud</option>
+                  <option value="Software">Software</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-neutral-700 mb-1">Subcategory</label>
+                <select
+                  [(ngModel)]="inc.subcategory"
+                  class="w-full px-3 py-2 text-sm border rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+                >
+                  <option value="" disabled *ngIf="!inc.subcategory">Select subcategory</option>
+                  <option
+                    *ngFor="let sub of getSubcategories(inc.category)"
+                    [ngValue]="sub"
+                  >
+                    {{ sub }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-sm font-semibold text-neutral-900 mb-1">Activity</h2>
+            <div class="border border-dashed border-neutral-200 rounded-xl p-4 text-xs text-neutral-500">
+              Activity stream and comments will appear here.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details sidebar -->
+      <div class="w-full lg:w-80 bg-white rounded-2xl border border-neutral-100 shadow-subtle p-5 space-y-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold text-neutral-900">Details</h2>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="flex items-start justify-between gap-4">
+            <span class="text-neutral-500">Assignee</span>
+            <ng-container *ngIf="!isEditingAssignee; else editAssignee">
+              <button
+                type="button"
+                class="text-primary-600 font-semibold text-xs hover:underline"
+                (click)="startEditAssignee()"
+              >
+                {{ inc.assignee || 'Unassigned' }}
+              </button>
+            </ng-container>
+            <ng-template #editAssignee>
+              <select
+                [(ngModel)]="inc.assignee"
+                class="px-2 py-1 border border-neutral-200 rounded-lg bg-white text-xs text-neutral-900"
+                (change)="finishEditAssignee()"
+                (blur)="finishEditAssignee()"
+              >
+                <option [ngValue]="null">Unassigned</option>
+                <option *ngFor="let p of peopleOptions" [ngValue]="p">
+                  {{ p }}
+                </option>
+              </select>
+            </ng-template>
+          </div>
+          <div class="flex items-start justify-between gap-4">
+            <span class="text-neutral-500">Priority</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium"
+                  [ngClass]="{
+                    'bg-red-50 text-red-600': inc.priority === 'Critical',
+                    'bg-amber-50 text-amber-700': inc.priority === 'High',
+                    'bg-yellow-50 text-yellow-700': inc.priority === 'Medium',
+                    'bg-neutral-100 text-neutral-700': inc.priority === 'Low'
+                  }">
+              {{ inc.priority }}
+            </span>
+          </div>
+          <div class="flex items-start justify-between gap-4">
+            <span class="text-neutral-500">Status</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-100 text-neutral-700">
+              {{ inc.status || 'Open' }}
+            </span>
+          </div>
+          <div class="flex items-start justify-between gap-4">
+            <span class="text-neutral-500">Created on</span>
+            <span class="text-neutral-900">{{ inc.createdOn }}</span>
+          </div>
+          <div class="flex items-start justify-between gap-4" *ngIf="inc.updated">
+            <span class="text-neutral-500">Last updated</span>
+            <span class="text-neutral-900">{{ inc.updated }}</span>
+          </div>
+          <div class="flex items-start justify-between gap-4">
+            <span class="text-neutral-500">Reporter</span>
+            <ng-container *ngIf="!isEditingReporter; else editReporter">
+              <button
+                type="button"
+                class="text-primary-600 font-semibold text-xs hover:underline"
+                (click)="startEditReporter()"
+              >
+                {{ inc.reporter || 'Select reporter' }}
+              </button>
+            </ng-container>
+            <ng-template #editReporter>
+              <select
+                [(ngModel)]="inc.reporter"
+                class="px-2 py-1 border border-neutral-200 rounded-lg bg-white text-xs text-neutral-900"
+                (change)="finishEditReporter()"
+                (blur)="finishEditReporter()"
+              >
+                <option [ngValue]="null">Select reporter</option>
+                <option *ngFor="let p of peopleOptions" [ngValue]="p">
+                  {{ p }}
+                </option>
+              </select>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

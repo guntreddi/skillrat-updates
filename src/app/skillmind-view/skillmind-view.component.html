@@ -1,0 +1,179 @@
+<div id="skillmind-view" class="h-full bg-neutral-900 text-neutral-50">
+  <div class="flex flex-col h-full">
+    <!-- Top bar with back + title, similar to ChatGPT header -->
+    <header
+      class="flex items-center justify-center px-4 sm:px-6 py-3 border-b border-neutral-800 bg-neutral-900/80 backdrop-blur"
+    >
+      <div class="flex items-center gap-2 text-xs text-neutral-300">
+        <span
+          class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-neutral-800 text-primary-300 border border-neutral-700"
+        >
+          <i class="fa-solid fa-robot text-[11px]"></i>
+        </span>
+        <div class="text-left leading-tight">
+          <p class="text-[11px] font-medium text-neutral-100">SkillMind</p>
+          <p class="text-[10px] text-neutral-500">Chat assistant</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Centered chat column -->
+    <div class="flex-1 flex justify-center overflow-y-auto">
+      <div class="w-full max-w-3xl px-3 sm:px-6 py-6 space-y-6">
+        <!-- System intro message -->
+        <div class="flex justify-center">
+          <div class="text-center max-w-xl">
+            <h1 class="text-base sm:text-lg font-semibold text-neutral-50 mb-1">
+              How can SkillMind help you today?
+            </h1>
+            <p class="text-xs text-neutral-400">
+              This is a static mockup of a chat interface, inspired by ChatGPT.
+              Use it as a starting point for wiring your own AI backend.
+            </p>
+          </div>
+        </div>
+
+        <!-- Assistant message 1 -->
+        <div class="flex items-start gap-3">
+          <div
+            class="w-8 h-8 rounded-full bg-primary-500/20 text-primary-200 flex items-center justify-center text-xs font-semibold"
+          >
+            SM
+          </div>
+          <div class="flex-1">
+            <div class="text-[11px] text-neutral-400 mb-1">SkillMind</div>
+            <div class="text-sm bg-neutral-800 border border-neutral-700 rounded-2xl px-4 py-3 leading-relaxed">
+              Hi, Im SkillMind. I can help you reason about your projects,
+              WBS elements, incidents, and teams. Try asking for a status
+              summary or a plan for the week.
+            </div>
+          </div>
+        </div>
+
+        <!-- User message 1 -->
+        <div class="flex items-start gap-3 justify-end">
+          <div class="flex-1 max-w-xl">
+            <div class="text-[11px] text-neutral-400 mb-1 text-right">You</div>
+            <div class="text-sm bg-primary-600 text-white rounded-2xl px-4 py-3 ml-auto max-w-full leading-relaxed">
+              Summarize the health of all active projects and highlight anything
+              at risk.
+            </div>
+          </div>
+          <div
+            class="w-8 h-8 rounded-full bg-neutral-700 text-neutral-200 flex items-center justify-center text-xs font-semibold"
+          >
+            Y
+          </div>
+        </div>
+
+        <!-- Assistant follow-up 1 -->
+        <div class="flex items-start gap-3">
+          <div
+            class="w-8 h-8 rounded-full bg-primary-500/20 text-primary-200 flex items-center justify-center text-xs font-semibold"
+          >
+            SM
+          </div>
+          <div class="flex-1">
+            <div class="text-[11px] text-neutral-400 mb-1">SkillMind</div>
+            <div class="space-y-3 text-sm bg-neutral-800 border border-neutral-700 rounded-2xl px-4 py-3 leading-relaxed">
+              <p>
+                Heres an example of how a generated answer could look. In a
+                real integration, this content would be produced by your model
+                based on live project data.
+              </p>
+              <ul class="list-disc list-inside text-neutral-300 text-xs">
+                <li>24 projects on track, 6 at risk, 2 blocked.</li>
+                <li>Most risk is concentrated in Incident Automation and Core Platform Upgrades.</li>
+                <li>Top drivers: staffing gaps, overdue WBS milestones, and open P1 incidents.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- User message 2 -->
+        <div class="flex items-start gap-3 justify-end">
+          <div class="flex-1 max-w-xl">
+            <div class="text-[11px] text-neutral-400 mb-1 text-right">You</div>
+            <div class="text-sm bg-primary-600 text-white rounded-2xl px-4 py-3 ml-auto max-w-full leading-relaxed">
+              Break that down into concrete actions for the next 7 days for the
+              at-risk projects.
+            </div>
+          </div>
+          <div
+            class="w-8 h-8 rounded-full bg-neutral-700 text-neutral-200 flex items-center justify-center text-xs font-semibold"
+          >
+            Y
+          </div>
+        </div>
+
+        <!-- Assistant follow-up 2 -->
+        <div class="flex items-start gap-3">
+          <div
+            class="w-8 h-8 rounded-full bg-primary-500/20 text-primary-200 flex items-center justify-center text-xs font-semibold"
+          >
+            SM
+          </div>
+          <div class="flex-1">
+            <div class="text-[11px] text-neutral-400 mb-1">SkillMind</div>
+            <div class="space-y-3 text-sm bg-neutral-800 border border-neutral-700 rounded-2xl px-4 py-3 leading-relaxed">
+              <p class="text-xs text-neutral-300 font-semibold uppercase tracking-wide">
+                Next 7-day action plan (example)
+              </p>
+              <ol class="list-decimal list-inside text-xs text-neutral-300 space-y-1">
+                <li>Align owners and due dates for all overdue WBS items.</li>
+                <li>Schedule a daily 15-minute standup for Incident Automation.</li>
+                <li>Escalate blocked dependencies to the program steering group.</li>
+                <li>Close or downgrade non-critical incidents older than 30 days.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggestion chips -->
+        <div class="grid gap-3 sm:grid-cols-3 mt-4 text-xs">
+          <button
+            type="button"
+            class="text-left px-3 py-3 rounded-2xl bg-neutral-800 border border-neutral-700 hover:bg-neutral-700"
+          >
+            Explain why WBS elements are slipping this week
+          </button>
+          <button
+            type="button"
+            class="text-left px-3 py-3 rounded-2xl bg-neutral-800 border border-neutral-700 hover:bg-neutral-700"
+          >
+            Draft an update for my stakeholders
+          </button>
+          <button
+            type="button"
+            class="text-left px-3 py-3 rounded-2xl bg-neutral-800 border border-neutral-700 hover:bg-neutral-700"
+          >
+            Suggest next best actions for at-risk projects
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom input area, sticky like ChatGPT -->
+    <div class="border-t border-neutral-800 bg-neutral-900 px-4 sm:px-6 py-4">
+      <div class="max-w-3xl mx-auto">
+        <div class="relative">
+          <textarea
+            rows="1"
+            class="w-full resize-none bg-neutral-800 border border-neutral-700 rounded-2xl px-4 py-3 pr-10 text-sm text-neutral-50 placeholder:text-neutral-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+            placeholder="Message SkillMind (static mock UI  not wired to a model yet)"
+          ></textarea>
+          <button
+            type="button"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 hover:text-primary-200"
+          >
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+        <p class="mt-2 text-[10px] text-neutral-500 text-center">
+          SkillMind is currently a prototype. Connect it to your backend or an
+          AI API to make this chat live.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,461 @@
+<div id="employees-view" class="p-8">
+  <div
+    class="flex items-center justify-between mb-6"
+  >
+    <div>
+      <h1 class="text-2xl font-semibold text-neutral-900">Employees</h1>
+      <p class="text-sm text-neutral-500 mt-1">
+        Directory of employees with roles and reporting managers.
+      </p>
+    </div>
+    <button
+      class="inline-flex items-center px-4 py-2 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+      type="button"
+      (click)="onAddEmployee()"
+    >
+      <i class="fa-solid fa-user-plus mr-2"></i>
+      Add employee
+    </button>
+  </div>
+
+  <div
+    class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6"
+  >
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-neutral-100"
+    >
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <i
+            class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"
+          ></i>
+          <input
+            id="employees-search"
+            type="text"
+            placeholder="Search employees"
+            class="pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearchChanged()"
+          />
+        </div>
+        <button
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-neutral-200 text-neutral-500 hover:bg-neutral-50"
+        >
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs">
+        <div>
+          <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+            Employment type
+          </label>
+          <select
+            id="employees-filter-employment"
+            class="block w-44 text-xs border border-neutral-200 rounded-lg bg-neutral-50 px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="employmentFilter"
+          >
+            <option *ngFor="let type of employmentTypes" [ngValue]="type">
+              {{ type }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+            Designation
+          </label>
+          <select
+            id="employees-filter-designation"
+            class="block w-44 text-xs border border-neutral-200 rounded-lg bg-neutral-50 px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="designationFilter"
+          >
+            <option *ngFor="let d of designations" [ngValue]="d">
+              {{ d }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <table class="min-w-full divide-y divide-neutral-100 text-sm" *ngIf="!isLoading && !isError">
+      <thead class="bg-neutral-50">
+        <tr>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Employee ID
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            First name
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Designation
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Employment type
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        <tr
+          *ngFor="let emp of employees"
+          class="hover:bg-neutral-50 cursor-pointer"
+          (click)="viewEmployeeDetails(emp)"
+        >
+          <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+            {{ emp.indexLabel }}
+          </td>
+          <td class="px-6 py-3">
+            <p class="text-sm font-medium text-neutral-900">
+              {{ emp.firstName }}
+            </p>
+          </td>
+          <td class="px-6 py-3">
+            <span class="text-sm text-neutral-800">
+              {{ emp.designation }}
+            </span>
+          </td>
+          <td class="px-6 py-3">
+            <span
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+              [ngClass]="
+                emp.employmentType === 'FULL TIME'
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : emp.employmentType === 'CONTRACT'
+                  ? 'bg-sky-50 text-sky-700'
+                  : 'bg-neutral-100 text-neutral-700'
+              "
+            >
+              {{ emp.employmentType }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div
+      class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+    >
+      <div>
+        Page {{ currentPage }} of {{ totalPages }}
+      </div>
+      <div class="inline-flex items-center gap-1">
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="goToPreviousPage()"
+          [disabled]="currentPage === 1"
+        >
+          Prev
+        </button>
+        <ng-container *ngFor="let page of pages">
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border text-[11px]"
+            [ngClass]="page === currentPage ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'"
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        </ng-container>
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="goToNextPage()"
+          [disabled]="currentPage === totalPages"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="selectedEmployee"
+    class="space-y-6 mt-6"
+  >
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle">
+      <div
+        class="flex items-center justify-between px-6 py-4 border-b border-neutral-100"
+      >
+        <h2 class="text-sm font-semibold text-neutral-900">
+          Basic Information
+        </h2>
+        <button
+          type="button"
+          class="text-xs font-medium text-primary hover:text-primary-700"
+          *ngIf="!isEditingDetails"
+          (click)="startEdit()"
+        >
+          Edit
+        </button>
+      </div>
+
+      <div class="px-6 py-4 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 border border-neutral-100 rounded-xl overflow-hidden">
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Type
+          </div>
+          <div class="px-4 py-2">
+            Employee
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Name
+          </div>
+          <div class="px-4 py-2">
+            <ng-container *ngIf="!isEditingDetails; else editName">
+              {{ selectedEmployee.name }}
+            </ng-container>
+            <ng-template #editName>
+              <input
+                type="text"
+                class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-sm"
+                [(ngModel)]="editableEmployee!.name"
+              />
+            </ng-template>
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Email
+          </div>
+          <div class="px-4 py-2">
+            <ng-container *ngIf="!isEditingDetails; else editEmail">
+              {{ selectedEmployee.email }}
+            </ng-container>
+            <ng-template #editEmail>
+              <input
+                type="email"
+                class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-sm"
+                [(ngModel)]="editableEmployee!.email"
+              />
+            </ng-template>
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Date of Hiring
+          </div>
+          <div class="px-4 py-2">
+            <ng-container *ngIf="!isEditingDetails; else editDate">
+              {{ selectedEmployee.dateOfHiring }}
+            </ng-container>
+            <ng-template #editDate>
+              <input
+                type="date"
+                class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-sm"
+                [(ngModel)]="editableEmployee!.dateOfHiring"
+              />
+            </ng-template>
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Date of Birth
+          </div>
+          <div class="px-4 py-2">
+            <ng-container *ngIf="!isEditingDetails; else editDob">
+              {{ selectedEmployee.dateOfBirth }}
+            </ng-container>
+            <ng-template #editDob>
+              <input
+                type="date"
+                class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-sm"
+                [(ngModel)]="editableEmployee!.dateOfBirth"
+              />
+            </ng-template>
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Title
+          </div>
+          <div class="px-4 py-2">
+            <ng-container *ngIf="!isEditingDetails; else editTitle">
+              {{ selectedEmployee.designation }}
+            </ng-container>
+            <ng-template #editTitle>
+              <input
+                type="text"
+                class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-sm"
+                [(ngModel)]="editableEmployee!.designation"
+              />
+            </ng-template>
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Employee ID
+          </div>
+          <div class="px-4 py-2">
+            {{ selectedEmployee.id }}
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Department
+          </div>
+          <div class="px-4 py-2">
+            <ng-container *ngIf="!isEditingDetails; else editDept">
+              {{ selectedEmployee.department }}
+            </ng-container>
+            <ng-template #editDept>
+              <input
+                type="text"
+                class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-sm"
+                [(ngModel)]="editableEmployee!.department"
+              />
+            </ng-template>
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Manager
+          </div>
+          <div class="px-4 py-2">
+            <ng-container *ngIf="!isEditingDetails; else editManager">
+              {{ selectedEmployee.reportingManager }}
+            </ng-container>
+            <ng-template #editManager>
+              <input
+                type="text"
+                class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-sm"
+                [(ngModel)]="editableEmployee!.reportingManager"
+              />
+            </ng-template>
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Location
+          </div>
+          <div class="px-4 py-2">
+            <ng-container *ngIf="!isEditingDetails; else editLocation">
+              {{ selectedEmployee.location }}
+            </ng-container>
+            <ng-template #editLocation>
+              <input
+                type="text"
+                class="w-full border border-neutral-200 rounded-lg px-2 py-1 text-sm"
+                [(ngModel)]="editableEmployee!.location"
+              />
+            </ng-template>
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Last Login
+          </div>
+          <div class="px-4 py-2 flex items-center justify-between">
+            <span>
+              {{ selectedEmployee.lastLogin || '—' }}
+            </span>
+            <button
+              type="button"
+              class="text-xs font-medium text-primary hover:text-primary-700"
+            >
+              Resend Welcome Email
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="flex justify-end gap-3 mt-4"
+          *ngIf="isEditingDetails"
+        >
+          <button
+            type="button"
+            class="px-3 py-1.5 text-xs rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
+            (click)="cancelEdit()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="px-3 py-1.5 text-xs rounded-lg bg-primary text-white hover:bg-primary-700"
+            (click)="saveDetails()"
+          >
+            Save changes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="bg-white rounded-2xl border border-neutral-100 shadow-subtle"
+    >
+      <div
+        class="flex items-center justify-between px-6 py-4 border-b border-neutral-100"
+      >
+        <h2 class="text-sm font-semibold text-neutral-900">
+          Compensation &amp; Perquisites
+        </h2>
+        <button
+          type="button"
+          class="text-xs font-medium text-primary hover:text-primary-700"
+        >
+          Edit
+        </button>
+      </div>
+
+      <div class="px-6 py-4 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 border border-neutral-100 rounded-xl overflow-hidden">
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Annual Salary
+          </div>
+          <div class="px-4 py-2">
+            ₹{{ selectedEmployee.annualSalary || 0 | number:'1.0-0' }}
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Number of Bonuses
+          </div>
+          <div class="px-4 py-2 flex items-center justify-between">
+            <span>
+              {{ selectedEmployee.bonusesCount || 0 }}
+            </span>
+            <button
+              type="button"
+              class="text-xs font-medium text-primary hover:text-primary-700"
+            >
+              Create Bonus
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="bg-white rounded-2xl border border-neutral-100 shadow-subtle"
+    >
+      <div
+        class="flex items-center justify-between px-6 py-4 border-b border-neutral-100"
+      >
+        <h2 class="text-sm font-semibold text-neutral-900">
+          Advance Salary
+        </h2>
+        <button
+          type="button"
+          class="text-xs font-medium text-primary hover:text-primary-700"
+        >
+          Edit
+        </button>
+      </div>
+
+      <div class="px-6 py-4 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 border border-neutral-100 rounded-xl overflow-hidden">
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Current Advance Salary
+          </div>
+          <div class="px-4 py-2">
+            ₹0
+          </div>
+
+          <div class="bg-neutral-50 px-4 py-2 text-xs font-semibold text-neutral-500">
+            Advance Salary EMI
+          </div>
+          <div class="px-4 py-2">
+            0
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

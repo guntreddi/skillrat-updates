@@ -1,0 +1,401 @@
+<div id="projects-view" class="p-8">
+  <!-- List mode -->
+  <ng-container *ngIf="!selectedProject">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-semibold text-neutral-900">Projects</h1>
+        <p class="text-sm text-neutral-500 mt-1">
+          Portfolio of active and planned projects.
+        </p>
+      </div>
+      <button
+        class="inline-flex items-center px-4 py-2 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+        type="button"
+        (click)="onCreateProject()"
+      >
+        <i class="fa-solid fa-plus mr-2"></i>
+        New project
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle mb-6">
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-neutral-100"
+    >
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <i
+            class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"
+          ></i>
+          <input
+            id="projects-search"
+            type="text"
+            placeholder="Search projects"
+            class="pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="searchTerm"
+          />
+        </div>
+        <button
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-neutral-200 text-neutral-500 hover:bg-neutral-50"
+        >
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs">
+        <div>
+          <label class="block text-[11px] font-medium text-neutral-500 mb-1">
+            Project type
+          </label>
+          <select
+            id="projects-filter-type"
+            class="block w-44 text-xs border border-neutral-200 rounded-lg bg-neutral-50 px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-300"
+            [(ngModel)]="typeFilter"
+          >
+            <option *ngFor="let t of projectTypes" [ngValue]="t">
+              {{ t }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <table class="min-w-full divide-y divide-neutral-100 text-sm" *ngIf="!isLoading && !isError">
+      <thead class="bg-neutral-50">
+        <tr>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Code
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Name
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Start date
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            End date
+          </th>
+          <th
+            class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+          >
+            Status
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-neutral-100">
+        <tr
+          *ngFor="let project of pagedProjects"
+          class="hover:bg-neutral-50 cursor-pointer"
+          (click)="onProjectRowClick(project.id)"
+        >
+          <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+            {{ project.indexLabel }}
+          </td>
+          <td class="px-6 py-3">
+            <p class="text-sm font-medium text-neutral-900">
+              {{ project.name }}
+            </p>
+            <p class="text-xs text-neutral-500">
+              {{ project.description }}
+            </p>
+          </td>
+          <td class="px-6 py-3">
+            <span class="text-sm text-neutral-800">
+              {{ project.startDate }}
+            </span>
+          </td>
+          <td class="px-6 py-3">
+            <span class="text-sm text-neutral-800">
+              {{ project.endDate }}
+            </span>
+          </td>
+          <td class="px-6 py-3">
+            <span
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+              [ngClass]="
+                project.status === 'STANDARD'
+                  ? 'bg-primary-50 text-primary-700'
+                  : project.status === 'ACTIVE'
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : project.status === 'INACTIVE'
+                  ? 'bg-neutral-100 text-neutral-700'
+                  : 'bg-amber-50 text-amber-700'
+              "
+            >
+              {{ project.status }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="isLoading" class="px-6 py-4 text-sm text-neutral-500">
+      Loading projects...
+    </div>
+    <div *ngIf="isError" class="px-6 py-4 text-sm text-red-600">
+      Unable to load projects. Please refresh the page.
+    </div>
+
+    <div
+      class="flex items-center justify-between px-6 py-3 border-t border-neutral-100 text-xs text-neutral-600"
+    >
+      <div>
+        Page {{ currentPage }} of {{ totalPages }}
+      </div>
+      <div class="inline-flex items-center gap-1">
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="goToPreviousPage()"
+          [disabled]="currentPage === 1"
+        >
+          Prev
+        </button>
+        <ng-container *ngFor="let page of pages">
+          <button
+            type="button"
+            class="px-2.5 py-1 rounded-md border text-[11px]"
+            [ngClass]="page === currentPage ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'"
+            (click)="goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        </ng-container>
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-md border border-neutral-200 text-[11px] hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="goToNextPage()"
+          [disabled]="currentPage === totalPages"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+  </ng-container>
+
+  <!-- Details mode -->
+  <ng-container *ngIf="selectedProject && editableProject">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-neutral-200 text-neutral-600 hover:bg-neutral-50"
+          (click)="navigateBackToList()"
+        >
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <div class="flex items-center text-xs text-neutral-500">
+            <span
+              class="hover:underline cursor-pointer"
+              (click)="navigateBackToList()"
+              >Projects</span
+            >
+            <span class="mx-1">/</span>
+            <span class="text-neutral-700">{{ editableProject.code }}</span>
+          </div>
+          <h1 class="text-2xl font-semibold text-neutral-900 mt-1">
+            {{ editableProject.name }}
+          </h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <div class="flex items-center gap-2 mr-2" *ngIf="isEditingProjectDetails">
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-700 border border-neutral-200 bg-white hover:bg-neutral-50"
+            (click)="revertProjectDetails()"
+          >
+            Revert
+          </button>
+          <button
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-primary hover:bg-primary-700"
+            (click)="saveProjectDetails()"
+          >
+            Save
+          </button>
+        </div>
+        <div class="w-2"></div>
+        <button
+          type="button"
+          class="inline-flex items-center px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-700 bg-white hover:bg-neutral-50"
+          (click)="goToIncidentManagementFromProject()"
+        >
+          <i class="fa-solid fa-table-columns text-[14px] mr-1"></i>
+          Manage
+        </button>
+        <span
+          class="inline-flex items-center px-2.5 py-1 rounded-full font-medium"
+          [ngClass]="
+            editableProject.status === 'STANDARD'
+              ? 'bg-primary-50 text-primary-700'
+              : editableProject.status === 'ACTIVE'
+              ? 'bg-emerald-50 text-emerald-700'
+              : editableProject.status === 'INACTIVE'
+              ? 'bg-neutral-100 text-neutral-700'
+              : 'bg-amber-50 text-amber-700'
+          "
+        >
+          {{ editableProject.status }}
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Project summary -->
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-neutral-100 shadow-subtle p-6 space-y-4">
+        <h2 class="text-sm font-semibold text-neutral-900 mb-2">Project details</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+          <div>
+            <div class="text-[11px] uppercase tracking-wide text-neutral-500">Project name</div>
+            <input
+              class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+              [(ngModel)]="editableProject.name"
+              (ngModelChange)="onProjectFieldChanged()"
+            />
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wide text-neutral-500">Project code</div>
+            <input
+              class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+              [(ngModel)]="editableProject.code"
+              (ngModelChange)="onProjectFieldChanged()"
+            />
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wide text-neutral-500">Start date</div>
+            <input
+              type="date"
+              class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+              [(ngModel)]="editableProject.startDate"
+              (ngModelChange)="onProjectFieldChanged()"
+            />
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wide text-neutral-500">End date</div>
+            <input
+              type="date"
+              class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+              [(ngModel)]="editableProject.endDate"
+              (ngModelChange)="onProjectFieldChanged()"
+            />
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wide text-neutral-500">Status</div>
+            <select
+              class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+              [(ngModel)]="editableProject.status"
+              (ngModelChange)="onProjectFieldChanged()"
+            >
+              <option value="STANDARD">STANDARD</option>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </select>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wide text-neutral-500">Members</div>
+            <div class="text-neutral-900">{{ editableProject.membersCount || 0 }}</div>
+          </div>
+          <div>
+            <div class="text-[11px] uppercase tracking-wide text-neutral-500">Project type</div>
+            <select
+              class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+              [(ngModel)]="editableProject.projectType"
+              (ngModelChange)="onProjectFieldChanged()"
+            >
+              <option value="IMPLEMENTATION">IMPLEMENTATION</option>
+              <option value="SUPPORT">SUPPORT</option>
+              <option value="INTERNAL">INTERNAL</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="text-[11px] uppercase tracking-wide text-neutral-500 mb-1">Description</div>
+          <textarea
+            rows="3"
+            class="w-full px-3 py-1.5 text-sm border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+            [(ngModel)]="editableProject.description"
+            (ngModelChange)="onProjectFieldChanged()"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Client & metadata -->
+      <div class="space-y-4">
+        <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-6 space-y-3">
+          <h2 class="text-sm font-semibold text-neutral-900 mb-2">Client</h2>
+          <div class="text-sm space-y-2">
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">Client name</div>
+              <input
+                class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+                [(ngModel)]="editableProject.clientName"
+                (ngModelChange)="onProjectFieldChanged()"
+              />
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">Primary email</div>
+              <input
+                type="email"
+                class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+                [(ngModel)]="editableProject.clientPrimaryContactEmail"
+                (ngModelChange)="onProjectFieldChanged()"
+              />
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">Secondary email</div>
+              <input
+                type="email"
+                class="mt-0.5 w-full px-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-primary-400"
+                [(ngModel)]="editableProject.clientSecondaryContactEmail"
+                (ngModelChange)="onProjectFieldChanged()"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-6 space-y-3">
+          <h2 class="text-sm font-semibold text-neutral-900 mb-2">Metadata</h2>
+          <div class="text-sm space-y-2">
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">Project ID</div>
+              <div class="text-neutral-900 break-all">{{ editableProject.id }}</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">Tenant</div>
+              <div class="text-neutral-900">{{ editableProject.tenantId }}</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">B2B Unit ID</div>
+              <div class="text-neutral-900 break-all">{{ editableProject.b2bUnitId }}</div>
+            </div>
+            <div *ngIf="selectedProject.holidayCalendarId">
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">Holiday calendar ID</div>
+              <div class="text-neutral-900 break-all">{{ editableProject.holidayCalendarId }}</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">Created by</div>
+              <div class="text-neutral-900">{{ selectedProject.createdBy }}</div>
+              <div class="text-[11px] text-neutral-500">{{ selectedProject.createdDate }}</div>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wide text-neutral-500">Last updated by</div>
+              <div class="text-neutral-900">{{ selectedProject.updatedBy }}</div>
+              <div class="text-[11px] text-neutral-500">{{ selectedProject.updatedDate }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,222 @@
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* You can add global styles to this file, and also import other style files */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+/* Dark theme helpers moved from index.html */
+::-webkit-scrollbar {
+  display: none;
+}
+
+body[data-theme='dark'] {
+  background-color: #020617;
+  color: #e5e7eb;
+}
+
+body[data-theme='dark'] #header {
+  background-color: #020617;
+  border-color: #1f2937;
+}
+
+/* Global dark theme overrides for common Tailwind utility colors */
+body[data-theme='dark'] .bg-white {
+  background-color: #020617;
+}
+
+body[data-theme='dark'] .bg-neutral-50,
+body[data-theme='dark'] .bg-neutral-100 {
+  background-color: #020617;
+}
+
+body[data-theme='dark'] .text-neutral-900,
+body[data-theme='dark'] .text-neutral-800,
+body[data-theme='dark'] .text-neutral-700 {
+  color: #f9fafb;
+}
+
+body[data-theme='dark'] .text-neutral-600,
+body[data-theme='dark'] .text-neutral-500 {
+  color: #e5e7eb;
+}
+
+body[data-theme='dark'] .border-neutral-100,
+body[data-theme='dark'] .border-neutral-200 {
+  border-color: #1f2937;
+}
+
+/* Dark mode hover states for rows/cards that use hover:bg-neutral-50/100 */
+body[data-theme='dark'] .hover\:bg-neutral-50:hover,
+body[data-theme='dark'] .hover\:bg-neutral-100:hover {
+  background-color: #111827;
+}
+
+/* Dashboard dark theme refinements */
+body[data-theme='dark'] #dashboard-view {
+  background-color: transparent;
+}
+
+body[data-theme='dark'] #dashboard-view .text-neutral-900 {
+  color: #f9fafb;
+}
+
+body[data-theme='dark'] #dashboard-view .text-neutral-800 {
+  color: #e5e7eb;
+}
+
+body[data-theme='dark'] #dashboard-view .text-neutral-700 {
+  color: #e5e7eb;
+}
+
+body[data-theme='dark'] #dashboard-view .text-neutral-600 {
+  color: #cbd5f5;
+}
+
+body[data-theme='dark'] #dashboard-view .text-neutral-500 {
+  color: #9ca3af;
+}
+
+body[data-theme='dark'] #dashboard-view .bg-neutral-50 {
+  background-color: #020617;
+}
+
+body[data-theme='dark'] #dashboard-view .bg-neutral-100 {
+  background-color: #020617;
+}
+
+/* Header search input in dark mode */
+body[data-theme='dark'] #header input[type='text'] {
+  background-color: #020617;
+  border-color: #1f2937;
+  color: #e5e7eb;
+}
+
+body[data-theme='dark'] #header input[type='text']::placeholder {
+  color: #6b7280;
+}
+
+/* Landing page custom styles */
+::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(255, 0, 107, 0.8);
+  }
+}
+
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float 8s ease-in-out infinite 2s;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.animate-sparkle {
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+.glass-morphism {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #00d9ff 0%, #b24bf3 50%, #ff006b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.blob {
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+  filter: blur(40px);
+  opacity: 0.6;
+}
+
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: 0 20px 60px rgba(178, 75, 243, 0.3);
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #00d9ff;
+  border-radius: 50%;
+  animation: sparkle 3s ease-in-out infinite;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 0.8s ease;
+}
+
+.scroll-reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}

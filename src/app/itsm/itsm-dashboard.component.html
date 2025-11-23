@@ -1,0 +1,268 @@
+<div id="itsm-view" class="p-8 space-y-6">
+  <!-- Dashboard content -->
+  <div
+    id="itsm-dashboard-content"
+    class="space-y-6"
+  >
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs font-medium text-primary uppercase tracking-wide">
+          ITSM Dashboard
+        </p>
+        <h1 class="text-2xl font-semibold text-neutral-900 mt-1">
+          Manage and track service incidents
+        </h1>
+        <p class="text-xs text-neutral-500 mt-1">
+          High level snapshot of total incidents, SLAs, and team performance.
+        </p>
+      </div>
+      <div class="flex items-center space-x-3">
+        <button
+          class="inline-flex items-center px-4 py-2 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+          routerLink="/itsm/new"
+        >
+          <i class="fa-solid fa-plus mr-2"></i>
+          New incident
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI cards -->
+    <div class="grid grid-cols-5 gap-4">
+      <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-4">
+        <p class="text-[11px] font-medium text-neutral-500 uppercase tracking-wide mb-1">
+          Total incidents
+        </p>
+        <p class="text-2xl font-semibold text-neutral-900">142</p>
+        <p class="text-[11px] text-emerald-600 mt-1">+8 today</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-4">
+        <p class="text-[11px] font-medium text-neutral-500 uppercase tracking-wide mb-1">
+          Open
+        </p>
+        <p class="text-2xl font-semibold text-neutral-900">28</p>
+        <p class="text-[11px] text-amber-600 mt-1">Needs attention</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-4">
+        <p class="text-[11px] font-medium text-neutral-500 uppercase tracking-wide mb-1">
+          In progress
+        </p>
+        <p class="text-2xl font-semibold text-neutral-900">45</p>
+        <p class="text-[11px] text-neutral-500 mt-1">Being resolved</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-4">
+        <p class="text-[11px] font-medium text-neutral-500 uppercase tracking-wide mb-1">
+          Resolved
+        </p>
+        <p class="text-2xl font-semibold text-neutral-900">69</p>
+        <p class="text-[11px] text-emerald-600 mt-1">48.6% resolved</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle p-4">
+        <p class="text-[11px] font-medium text-neutral-500 uppercase tracking-wide mb-1">
+          Avg. response time
+        </p>
+        <p class="text-2xl font-semibold text-neutral-900">2.4h</p>
+        <p class="text-[11px] text-emerald-600 mt-1">-15% vs last week</p>
+      </div>
+    </div>
+
+    <!-- Filters + main content -->
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Left: filters + table (full width) -->
+      <div class="col-span-12 space-y-3">
+        <!-- Filter pills -->
+        <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2 text-xs">
+            <button
+              class="inline-flex items-center px-3 py-1.5 rounded-full font-medium"
+              [ngClass]="priorityFilter === 'ALL' ? 'bg-neutral-900 text-white' : 'bg-neutral-50 text-neutral-700 hover:bg-neutral-100'"
+              type="button"
+              (click)="setPriorityFilter('ALL')"
+            >
+              All
+            </button>
+            <button
+              class="inline-flex items-center px-3 py-1.5 rounded-full font-medium"
+              [ngClass]="priorityFilter === 'CRITICAL' ? 'bg-neutral-900 text-white' : 'bg-neutral-50 text-neutral-700 hover:bg-neutral-100'"
+              type="button"
+              (click)="setPriorityFilter('CRITICAL')"
+            >
+              Critical
+            </button>
+            <button
+              class="inline-flex items-center px-3 py-1.5 rounded-full font-medium"
+              [ngClass]="priorityFilter === 'HIGH' ? 'bg-neutral-900 text-white' : 'bg-neutral-50 text-neutral-700 hover:bg-neutral-100'"
+              type="button"
+              (click)="setPriorityFilter('HIGH')"
+            >
+              High
+            </button>
+            <button
+              class="inline-flex items-center px-3 py-1.5 rounded-full font-medium"
+              [ngClass]="priorityFilter === 'MEDIUM' ? 'bg-neutral-900 text-white' : 'bg-neutral-50 text-neutral-700 hover:bg-neutral-100'"
+              type="button"
+              (click)="setPriorityFilter('MEDIUM')"
+            >
+              Medium
+            </button>
+            <button
+              class="inline-flex items-center px-3 py-1.5 rounded-full font-medium"
+              [ngClass]="priorityFilter === 'LOW' ? 'bg-neutral-900 text-white' : 'bg-neutral-50 text-neutral-700 hover:bg-neutral-100'"
+              type="button"
+              (click)="setPriorityFilter('LOW')"
+            >
+              Low
+            </button>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <div class="relative">
+              <i
+                class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-[11px]"
+              ></i>
+              <input
+                type="text"
+                placeholder="Filter incidents..."
+                class="pl-8 pr-3 py-1.5 text-xs border border-neutral-200 rounded-lg bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-primary-300"
+                [(ngModel)]="searchTerm"
+              />
+            </div>
+            <button
+              class="inline-flex items-center px-3 py-1.5 text-xs font-medium bg-primary text-white rounded-lg shadow-subtle hover:bg-primary-700"
+              routerLink="/itsm/new"
+            >
+              <i class="fa-solid fa-plus mr-1"></i>
+              New incident
+            </button>
+          </div>
+        </div>
+
+        <!-- Incidents table -->
+        <div class="bg-white rounded-2xl border border-neutral-100 shadow-subtle">
+          <table class="min-w-full divide-y divide-neutral-100 text-sm">
+            <thead class="bg-neutral-50">
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+                >
+                  ID
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+                >
+                  Title
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+                >
+                  Priority
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+                >
+                  Assignee
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+                >
+                  Status
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-[11px] font-semibold text-neutral-500 uppercase tracking-wide"
+                >
+                  Updated
+                </th>
+                <th class="px-6 py-3"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-100">
+              <tr *ngIf="isLoading">
+                <td colspan="7" class="px-6 py-4 text-xs text-neutral-500">
+                  Loading incidents...
+                </td>
+              </tr>
+              <tr *ngIf="!isLoading && isError">
+                <td colspan="7" class="px-6 py-4 text-xs text-red-600">
+                  Unable to load incidents. Please try again.
+                </td>
+              </tr>
+              <tr *ngIf="!isLoading && !isError && filteredIncidents.length === 0">
+                <td colspan="7" class="px-6 py-4 text-xs text-neutral-500">
+                  No incidents found for this project.
+                </td>
+              </tr>
+
+              <tr
+                *ngFor="let inc of filteredIncidents"
+                class="hover:bg-neutral-50"
+              >
+                <td class="px-6 py-3 text-xs font-medium text-neutral-500">
+                  {{ inc.incidentNumber }}
+                </td>
+                <td class="px-6 py-3">
+                  <p
+                    class="text-sm font-medium text-neutral-900 cursor-pointer hover:underline"
+                    [routerLink]="['/itsm/details', inc.id]"
+                  >
+                    {{ inc.title }}
+                  </p>
+                  <p class="text-xs text-neutral-500">
+                    {{ inc.shortDescription }}
+                  </p>
+                </td>
+                <td class="px-6 py-3">
+                  <span
+                    class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium"
+                    [ngClass]="
+                      inc.priority === 'CRITICAL' || inc.priority === 'HIGH'
+                        ? 'bg-red-50 text-red-700'
+                        : inc.priority === 'MEDIUM'
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-neutral-100 text-neutral-700'
+                    "
+                  >
+                    {{ inc.priority }}
+                  </span>
+                </td>
+                <td class="px-6 py-3 text-xs text-neutral-700">
+                  {{ inc.assigneeId ? 'Assigned' : 'Not assigned' }}
+                </td>
+                <td class="px-6 py-3">
+                  <span
+                    class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-neutral-100 text-neutral-800"
+                  >
+                    {{ inc.status }}
+                  </span>
+                </td>
+                <td class="px-6 py-3 text-xs text-neutral-500">
+                  {{ inc.updatedDate | date: 'MM/dd/yy, h:mm a' }}
+                </td>
+                <td class="px-6 py-3 text-right">
+                  <button
+                    type="button"
+                    class="inline-flex items-center justify-center w-7 h-7 rounded-lg hover:bg-neutral-100 text-neutral-500"
+                  >
+                    <i class="fa-solid fa-ellipsis"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div
+    *ngIf="snackbarVisible"
+    class="fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-lg text-sm"
+    [ngClass]="{
+      'bg-emerald-50 text-emerald-800': snackbarType === 'success',
+      'bg-red-50 text-red-800': snackbarType === 'error',
+      'bg-neutral-800 text-white': snackbarType === 'info'
+    }"
+  >
+    {{ snackbarMessage }}
+  </div>
+</div>
